@@ -6,4 +6,14 @@ ejari_property_sub_type.csv
   dubai-property-codes. Dubai Open Data Licence.
   https://github.com/taza-ae/dubai-property-codes
 
-The Dubai Land Department has not reviewed or endorsed this project.
+places.csv
+  Source: Taza (https://taza.ae), dubai-area-names, CC BY 4.0. Changed: reduced to the place names
+  used in the Rent Contracts register, one row for each place.
+  https://github.com/taza-ae/dubai-area-names
+  The names come from open data of the Dubai Land Department and Dubai Municipality, under the
+  Dubai Open Data Licence.
+
+aliases.csv
+  Written for this project: everyday names for places the register calls something else.
+
+Neither department has reviewed or endorsed this project.
