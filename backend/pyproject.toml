@@ -17,7 +17,7 @@ leasing-desk = "leasing_desk.cli:run"
 
 [dependency-groups]
 dev = [
-    "httpx>=0.28",
+    "httpx2>=2.18.1",
     "pre-commit>=4",
     "pytest>=8",
     "ruff>=0.14",
