@@ -38,7 +38,7 @@ uv run pytest
    uv run leasing-desk rents report --store data/rents.parquet --out ../docs/data/rent-records.md
    ```
 
-Comparisons use new, year-long residential contracts only. The register has no building names, so a comparison is for the same project or the same community, never the same building.
+Comparisons use new, year-long residential contracts only, from the last 90 days where there are enough ([why](docs/data/rent-window.md)). The register has no building names, so a comparison is for the same project or the same community, never the same building.
 
 ## Private data
 
@@ -46,7 +46,7 @@ This is a public repo. Never commit real customer data. A check blocks secrets a
 
 ## Data credit
 
-Rent figures come from Dubai Land Department, Rent Contracts, published on the [Dubai Data portal](https://data.dubai/en/l/468586) under the Dubai Open Data Licence. This project is not affiliated with or endorsed by the department.
+Rent figures come from Dubai Land Department, Rent Contracts, published on the [Dubai Data portal](https://data.dubai/en/l/468586) under its [Open Data Licence](docs/data/licence.md). This project is not affiliated with or endorsed by the department.
 
 ## Licence
 

@@ -56,8 +56,8 @@ def test_passes_at_twenty_cells(report):
     assert result.reasons == ()
     assert result.coverage == pytest.approx(20 / 24)
     assert len(result.cells) == 24
-    assert result.cells[0] == ("Dubai Marina", 1, "ok", 10, 120_000)
-    assert result.cells[-1][2:] == ("too_few", 0, None)
+    assert result.cells[0] == ("Dubai Marina", 1, "ok", 90, 10, 120_000)
+    assert result.cells[-1][2:] == ("too_few", None, 0, None)
     assert result.project_named_share == 0.5
 
 
@@ -82,7 +82,7 @@ def test_old_contracts_are_called_out_of_date_not_too_few(report):
     result, imported = report(rows_for(CELLS, newest=LOADED - timedelta(days=112)))
     assert result.reasons == ("The newest contract is 112 days older than the file; limit is 45.",)
     text = to_markdown(result, imported)
-    assert "| Dubai Marina | 1 | 10 | out of date |" in text
+    assert "| Dubai Marina | 1 | - | 10 | out of date |" in text
     assert "too few" not in text
 
 
@@ -99,6 +99,6 @@ def test_markdown_has_counts_drop_reasons_and_source_credit(report):
     assert "**Result: Pass**" in text
     assert "| Rows read | 241 |" in text
     assert "| several_properties | 1 |" in text
-    assert "| Jumeirah Lake Towers (JLT) | 1 | 10 | 120,000 |" in text
+    assert "| Jumeirah Lake Towers (JLT) | 1 | 90 | 10 | 120,000 |" in text
     assert SOURCE in text
     assert "dubai-marina-1-0" not in text  # no individual records

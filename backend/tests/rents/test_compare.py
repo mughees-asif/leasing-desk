@@ -36,7 +36,8 @@ def compare(tmp_path, make_csv):
 
 
 def assert_no_figures(result):
-    assert (result.level, result.median_aed, result.p25_aed, result.p75_aed) == (None,) * 4
+    assert (result.level, result.window_days) == (None, None)
+    assert (result.median_aed, result.p25_aed, result.p75_aed) == (None, None, None)
     assert (result.earliest_start, result.latest_start, result.record_ids) == (None, None, ())
 
 
@@ -51,7 +52,10 @@ def test_median_and_quartiles(compare):
 
 def test_carries_the_source_credit(compare):
     assert compare(contracts(10)).source == SOURCE
-    assert SOURCE == ("Source: Dubai Land Department, Rent Contracts, Dubai Open Data Licence")
+    assert SOURCE == (
+        "Source: Dubai Land Department, Rent Contracts, Open Data Licence,"
+        " https://data.dubai/en/l/468586"
+    )
 
 
 def test_nine_records_is_too_few(compare):
@@ -86,6 +90,41 @@ def test_blank_project_does_not_match_contracts_without_one(compare, project):
     rows = contracts(12, project_name_en="") + contracts(12, prefix="D", project_name_en="Tower B")
     result = compare(rows, project=project)
     assert (result.level, result.count) == ("place", 24)
+
+
+RECENT, OLDER = date(2026, 10, 1), date(2026, 3, 1)
+
+
+def test_uses_the_last_90_days_when_there_are_enough(compare):
+    rows = contracts(10, start=RECENT, rent=80_000) + contracts(
+        40, start=OLDER, rent=200_000, prefix="OLD"
+    )
+    result = compare(rows)
+    assert (result.window_days, result.count, result.median_aed) == (90, 10, 84_500)
+
+
+def test_window_starts_after_the_ninetieth_day_back(compare):
+    edge = AS_OF - timedelta(days=90)
+    inside = contracts(10, start=edge + timedelta(days=1))
+    on_edge = contracts(1, start=edge, prefix="EDGE")
+    assert compare(inside + on_edge).count == 10
+
+
+def test_recent_rents_nearby_beat_old_rents_in_the_same_project(compare):
+    rows = contracts(20, start=OLDER, project_name_en="Tower A") + contracts(
+        10, start=RECENT, prefix="D", project_name_en="Tower B"
+    )
+    result = compare(rows, project="Tower A")
+    assert (result.level, result.window_days, result.count) == ("place", 90, 10)
+
+
+def test_falls_back_to_a_year_in_the_same_project_first(compare):
+    rows = contracts(20, start=OLDER, project_name_en="Tower A") + contracts(
+        9, start=RECENT, prefix="D", project_name_en="Tower B"
+    )
+    result = compare(rows, project="Tower A")
+    assert (result.level, result.window_days, result.count) == ("project", 365, 20)
+    assert compare(rows).count == 29
 
 
 def test_contracts_from_over_a_year_ago_are_excluded(compare):

@@ -88,8 +88,10 @@ One agent handles one enquiry. It has limits on steps, time and cost, and return
 ## Data
 
 - **Listings:** a CSV export from the brokerage. Each brokerage has a column-mapping file. CRM connections come later, only if a partner needs one.
-- **Registered rents:** the Rent Contracts file on the Dubai Data portal, downloaded by a person. Public guides report that it is refreshed about daily and that its licence allows commercial use with credit. The first plan confirms this on the real file. We do not call the Land Department's search form from code, because it is protected by a captcha.
+- **Registered rents:** the Rent Contracts file on the Dubai Data portal, downloaded by a person. Confirmed on the file published 18 December 2026: it is current and covers the city well. Its [licence](../../data/licence.md) allows commercial use with conditions. We do not call the Land Department's search form from code, because it is protected by a captcha.
 - **No building names:** rent contracts name the project, community and area, but not the building. A comparison therefore says which level it used, such as "same project" or "same community", and never claims to be for the same building.
+- **Recent rents first:** a comparison uses the last 90 days when there are at least 10 similar contracts, then a year. This was [tested on real contracts](../../data/rent-window.md).
+- **Ranges, not precise bargains:** the typical contract is about 8% away from its comparison, so the app says whether a price is below, within or above the usual range (the middle half of similar contracts) and shows that range. It does not present a small difference as a good or bad deal.
 - **Place and project names:** market names differ from official ones. JLT, for example, is "DMCC Master Community". We compare rules, text similarity and embeddings, and keep the simplest that performs well.
 - **Demo:** made-up brokerages, listings and enquiries, clearly labelled, with real registered rents if the terms allow.
 

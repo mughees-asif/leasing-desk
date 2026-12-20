@@ -34,8 +34,8 @@ class DataReport:
     passed: bool
     reasons: tuple[str, ...]
     coverage: float
-    # place, bedrooms, status, records, median
-    cells: tuple[tuple[str, int, str, int, int | None], ...]
+    # place, bedrooms, status, days looked back, records, median
+    cells: tuple[tuple[str, int, str, int | None, int, int | None], ...]
     project_named_share: float
     newest_start: date | None
 
@@ -77,7 +77,10 @@ def build_report(store: Path, imported: ImportReport) -> DataReport:
         passed=not reasons,
         reasons=tuple(reasons),
         coverage=enough / len(results),
-        cells=tuple((name, beds, r.status, r.count, r.median_aed) for name, beds, r in results),
+        cells=tuple(
+            (name, beds, r.status, r.window_days, r.count, r.median_aed)
+            for name, beds, r in results
+        ),
         project_named_share=project_share,
         newest_start=newest,
     )
@@ -110,13 +113,13 @@ def to_markdown(report: DataReport, imported: ImportReport) -> str:
             "|---|---|",
             *(f"| {reason} | {count:,} |" for reason, count in dropped),
             "",
-            "## Flats, new contracts in the last year",
+            "## Flats, new contracts",
             "",
-            "| Place | Bedrooms | Contracts | Median, AED a year |",
-            "|---|---|---|---|",
+            "| Place | Bedrooms | Days looked back | Contracts | Median, AED a year |",
+            "|---|---|---|---|---|",
             *(
-                f"| {place} | {beds} | {count:,} | {_result(status, median)} |"
-                for place, beds, status, count, median in report.cells
+                f"| {place} | {beds} | {days or '-'} | {count:,} | {_result(status, median)} |"
+                for place, beds, status, days, count, median in report.cells
             ),
             "",
             f"{SOURCE}. Not endorsed by the department.",
