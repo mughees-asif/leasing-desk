@@ -1,4 +1,5 @@
 import pytest
+
 from check_private_data import find_phone_numbers, main
 
 # Joined so that this file passes its own check.

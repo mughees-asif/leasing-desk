@@ -20,7 +20,10 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 100
-src = ["src", "tests", "../scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "S608"]
+
+[tool.ruff.lint.isort]
+# Named, so the order is the same whether ruff runs from the root or from backend/.
+known-first-party = ["check_private_data", "leasing_desk"]
