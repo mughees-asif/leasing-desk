@@ -9,6 +9,7 @@ repos:
       - id: ruff-check
         args: [--config, backend/pyproject.toml]
       - id: ruff-format
+        types_or: [python, pyi]  # leave code blocks in documents alone
         args: [--config, backend/pyproject.toml]
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
