@@ -1,0 +1,41 @@
+import json
+
+import pytest
+
+from leasing_desk.cli import main
+
+
+def test_import_then_report(tmp_path, capsys, make_csv):
+    source = make_csv(tmp_path / "rents.csv", [{}, {"contract_id": "X", "no_of_prop": "2"}])
+    store, page = tmp_path / "data" / "rents.parquet", tmp_path / "docs" / "rents.md"
+
+    assert main(["rents", "import", str(source), "--out", str(store), "--since", "2025-01-01"]) == 0
+    assert "Kept 1 of 2 rows" in capsys.readouterr().out
+    saved = json.loads((tmp_path / "data" / "rents.import.json").read_text())
+    assert saved["dropped"] == {"several_properties": 1}
+
+    assert main(["rents", "report", "--store", str(store), "--out", str(page)]) == 1
+    assert "**Result: Fail**" in page.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["rents", "import", "missing.csv", "--out", "x.parquet", "--since", "2025-01-01"],
+        ["rents", "report", "--store", "missing.parquet", "--out", "x.md"],
+    ],
+)
+def test_missing_file_gives_one_line_error_and_exit_2(argv, capsys, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert main(argv) == 2
+    error = capsys.readouterr().err
+    assert "missing." in error
+    assert error.count("\n") == 1
+
+
+def test_wrong_file_gives_one_line_error_and_exit_2(tmp_path, capsys):
+    source = tmp_path / "other.csv"
+    source.write_text("a,b\n1,2\n")
+    out = tmp_path / "x.parquet"
+    assert main(["rents", "import", str(source), "--out", str(out), "--since", "2025-01-01"]) == 2
+    assert "other.csv is missing: contract_id" in capsys.readouterr().err

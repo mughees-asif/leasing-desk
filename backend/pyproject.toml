@@ -6,6 +6,9 @@ requires-python = ">=3.12"
 license = "MIT"
 dependencies = ["duckdb>=1.3"]
 
+[project.scripts]
+leasing-desk = "leasing_desk.cli:run"
+
 [dependency-groups]
 dev = ["pre-commit>=4", "pytest>=8", "ruff>=0.14"]
 
