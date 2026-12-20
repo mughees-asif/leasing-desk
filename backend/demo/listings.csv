@@ -1,0 +1,41 @@
+Reference,Headline,Community,Building,Beds,Type,Size (sq ft),Annual Rent,Max Cheques,Pets,Furnished,Walk to Metro (min),Available From
+PP-101,Bright studio near the tram,Dubai Marina,Saffron Quay,Studio,Apartment,480,"AED 62,000",4,Not allowed,Furnished,9,
+PP-102,High floor studio with marina glimpse,Dubai Marina,Lantern Tower,Studio,Apartment,510,"AED 74,000",2,,Furnished,6,05/01/2027
+PP-103,One bedroom with balcony,Dubai Marina,Saffron Quay,1,Apartment,790,"AED 82,000",4,Allowed,Unfurnished,9,
+PP-104,"Furnished one bedroom, full marina view",Dubai Marina,Lantern Tower,1,Apartment,860,"AED 118,000",1,Not allowed,Furnished,6,15/01/2027
+PP-105,Quiet one bedroom on a low floor,Dubai Marina,Driftwood House,1,Apartment,740,"AED 72,000",6,,Unfurnished,14,
+PP-106,Family two bedroom with maid's room,Dubai Marina,Driftwood House,2,Apartment,"1,390","AED 128,000",4,Allowed,Unfurnished,14,
+PP-107,"Two bedroom, five minutes from the metro",Dubai Marina,Lantern Tower,2,Apartment,"1,240","AED 129,000",4,Allowed,Unfurnished,5,01/02/2027
+PP-108,Two bedroom with sea view,Dubai Marina,Harbour Nine,2,Apartment,"1,310","AED 175,000",2,,Furnished,8,
+PP-109,Good value two bedroom,Dubai Marina,Saffron Quay,2,Apartment,"1,180","AED 104,000",2,Not allowed,Unfurnished,9,
+PP-110,Upgraded two bedroom corner flat,Dubai Marina,Harbour Nine,2,Apartment,"1,270","AED 145,000",,Allowed,Unfurnished,8,10/01/2027
+PP-111,Three bedroom with two balconies,Dubai Marina,Harbour Nine,3,Apartment,"1,880","AED 210,000",4,Allowed,Unfurnished,8,
+PP-112,"Large three bedroom, vacant now",Dubai Marina,Driftwood House,3,Apartment,"1,960","AED 185,000",4,,Unfurnished,14,
+PP-113,Compact studio by the lake,JLT,Copper Reed,Studio,Apartment,430,"AED 55,000",4,Allowed,Furnished,7,
+PP-114,"One bedroom, lake view",JLT,Copper Reed,1,Apartment,810,"AED 78,000",4,Allowed,Unfurnished,7,
+PP-115,Furnished one bedroom,JLT,Willow Point,1,Apartment,760,"AED 92,000",2,,Furnished,4,20/01/2027
+PP-116,One bedroom above the park,JLT,Heron Court,1,Apartment,830,"AED 70,000",4,Not allowed,Unfurnished,11,
+PP-117,Two bedroom beside the metro,JLT,Willow Point,2,Apartment,"1,150","AED 125,000",4,,Unfurnished,4,
+PP-118,"Two bedroom, pets welcome",JLT,Heron Court,2,Apartment,"1,210","AED 112,000",2,Allowed,Unfurnished,11,15/01/2027
+PP-119,"Renovated two bedroom, lake view",JLT,Copper Reed,2,Apartment,"1,190","AED 118,000",4,Allowed,Unfurnished,7,
+PP-120,"Two bedroom, one cheque discount",JLT,Heron Court,2,Apartment,"1,080","AED 94,000",1,Not allowed,Unfurnished,11,
+PP-121,"Two bedroom, upgraded kitchen",JLT,Willow Point,2,Apartment,"1,230","AED 148,000",4,,Furnished,4,01/03/2027
+PP-122,Three bedroom with study,JLT,Heron Court,3,Apartment,"1,720","AED 165,000",4,Allowed,Unfurnished,11,
+PP-123,New studio with pool,JVC,Juniper Yard,Studio,Apartment,420,"AED 46,000",6,Allowed,Furnished,,
+PP-124,"Furnished studio, bills extra",JVC,Marigold Place,Studio,Apartment,400,"AED 52,000",12,,Furnished,,
+PP-125,One bedroom with storage,JVC,Juniper Yard,1,Apartment,780,"AED 66,000",4,Allowed,Unfurnished,,
+PP-126,One bedroom with large terrace,JVC,Marigold Place,1,Apartment,960,"AED 79,000",4,Allowed,Unfurnished,,15/01/2027
+PP-127,Brand new one bedroom,JVC,Cedar Lane Residence,1,Apartment,720,"AED 88,000",2,,Furnished,,
+PP-128,Two bedroom near the park,JVC,Juniper Yard,2,Apartment,"1,170","AED 92,000",4,Allowed,Unfurnished,,
+PP-129,Two bedroom duplex,JVC,Cedar Lane Residence,2,Apartment,"1,380","AED 120,000",4,,Unfurnished,,01/02/2027
+PP-130,Affordable two bedroom,JVC,Marigold Place,2,Apartment,"1,100","AED 78,000",2,Not allowed,Unfurnished,,
+PP-131,Four bedroom townhouse with garden,JVC,Cedar Lane Villas,4,Townhouse,"2,900","AED 210,000",2,Allowed,Unfurnished,,
+PP-132,Three bedroom townhouse,JVC,Cedar Lane Villas,3,Townhouse,"2,300","AED 175,000",4,,Unfurnished,,10/02/2027
+PP-133,One bedroom by the canal,Business Bay,Blue Fig Tower,1,Apartment,800,"AED 86,000",4,,Furnished,12,
+PP-134,Two bedroom with skyline view,Business Bay,Blue Fig Tower,2,Apartment,"1,250","AED 138,000",2,Allowed,Unfurnished,12,
+PP-135,"Two bedroom, short walk to the mall",Downtown,Almond Row,2,Apartment,"1,290","AED 178,000",2,Not allowed,Furnished,9,20/01/2027
+PP-136,One bedroom in a low-rise,The Greens,Olive Walk,1,Apartment,750,"AED 84,000",4,Allowed,Unfurnished,13,
+PP-137,Two bedroom overlooking the lake,The Greens,Olive Walk,2,Apartment,"1,200","AED 142,000",4,Allowed,Unfurnished,13,
+PP-138,Spacious one bedroom,Dubai Silicon Oasis,Quartz Gardens,1,Apartment,850,"AED 56,000",4,,Unfurnished,,
+PP-139,Family two bedroom,Al Barsha 1,Fern House,2,Apartment,"1,260","AED 93,000",4,Not allowed,Unfurnished,8,
+PP-140,Two bedroom near schools,Al Nahda 2,Coral Steps,2,Apartment,"1,150","AED 61,000",6,,Unfurnished,10,
