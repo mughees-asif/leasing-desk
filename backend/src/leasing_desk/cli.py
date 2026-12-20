@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import asdict
 from datetime import date
@@ -52,10 +53,25 @@ def _parser() -> argparse.ArgumentParser:
 def _import(args: argparse.Namespace) -> int:
     imported = import_rents(args.sources, args.out, since=args.since)
     _summary_path(args.out).write_text(json.dumps(asdict(imported), default=str, indent=2))
-    print(f"Kept {imported.rows_kept:,} of {imported.rows_read:,} rows in {args.out}")
+    files = f"{len(args.sources)} file{'s' if len(args.sources) > 1 else ''}"
+    print(f"Kept {imported.rows_kept:,} of {imported.rows_read:,} rows from {files} in {args.out}")
     for reason, count in sorted(imported.dropped.items(), key=lambda item: -item[1]):
         print(f"  dropped {count:,}: {reason}")
+    if warning := _missing_parts(args.sources):
+        print(f"Warning: {warning}", file=sys.stderr)
     return 0
+
+
+def _missing_parts(sources: list[Path]) -> str | None:
+    """Spot gaps in numbered parts. A missing last part cannot be seen from the names alone."""
+    matches = [re.search(r"_(\d{4})\.csv(\.gz)?$", source.name) for source in sources]
+    numbers = {int(match[1]) for match in matches if match}
+    if numbers == {1}:
+        return "Only part 1 was given. Check the portal for more parts, then import them together."
+    if missing := sorted(set(range(1, max(numbers, default=0))) - numbers):
+        parts = f"part{'s' if len(missing) > 1 else ''} {', '.join(map(str, missing))}"
+        return f"Missing {parts}. Counts will be too low until every part is imported together."
+    return None
 
 
 def _report(args: argparse.Namespace) -> int:

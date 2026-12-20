@@ -25,9 +25,9 @@ This is plan 1 of 5. Next: (2) thin end-to-end version, (3) agent and evidence, 
 
 ## Known facts about the source
 
-Checked 20 December 2026 against public guides by Taza (CC BY 4.0), not yet against the file itself. Task 5 confirms them.
+First taken from public guides by Taza (CC BY 4.0), then confirmed on the file published 18 December 2026, except for the place names in the fifth point, which are confirmed only for the 12 places in the report.
 
-- About 10.8 million rows, refreshed about daily, possibly split into parts named like `rent_contracts_2026-12-01_16-01-22_0001.csv.gz`.
+- 10,842,776 rows in 11 equal parts named like `rent_contracts_2026-12-18_19-04-11_0001.csv`. Rows are spread across parts at random, so one part looks like a small version of the whole.
 - Dates are `yyyy-mm-dd`, although the portal says `dd-mm-yyyy`.
 - One row is one property in one contract. The key is `contract_id` + `line_number`.
 - **There is no building name.** The most precise location is `project_name_en`, then `master_project_en`, then `area_name_en`.

@@ -51,3 +51,29 @@ def test_unreadable_inputs_give_one_line_error_and_exit_2(tmp_path, capsys, make
     out.write_bytes(b"damaged")
     assert main(["rents", "report", "--store", str(out), "--out", str(tmp_path / "x.md")]) == 2
     assert capsys.readouterr().err.count("\n") == 1
+
+
+@pytest.mark.parametrize(
+    "parts,warning",
+    [
+        (["0001"], "Only part 1 was given"),
+        (["0001", "0003", "0004"], "Missing part 2"),
+        (["0002", "0005"], "Missing parts 1, 3, 4"),
+        (["0001", "0002"], None),
+        ([""], None),
+    ],
+)
+def test_import_warns_when_parts_look_missing(tmp_path, capsys, make_csv, parts, warning):
+    """Each part is a mix of every year, so a partial import looks healthy but undercounts."""
+    sources = [
+        make_csv(
+            tmp_path / f"rents_2026-12-18_{part}.csv".replace("_.", "."),
+            [{"contract_id": f"C{part}"}],
+        )
+        for part in parts
+    ]
+    command = ["rents", "import", *map(str, sources), "--out", str(tmp_path / "x.parquet")]
+    assert main([*command, "--since", "2025-01-01"]) == 0
+    captured = capsys.readouterr()
+    assert f"from {len(parts)} file" in captured.out
+    assert (warning in captured.err) if warning else captured.err == ""
