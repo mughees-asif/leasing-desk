@@ -1,0 +1,17 @@
+# Downloaded registers, generated stores and anything from a customer. `docs/data/` is not ignored.
+/data/
+/backend/data/
+*.parquet
+*.csv.gz
+
+.env
+.env.*
+!.env.example
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
+.superpowers/
+.DS_Store

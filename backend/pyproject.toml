@@ -1,0 +1,26 @@
+[project]
+name = "leasing-desk"
+version = "0.1.0"
+description = "Turns messy Dubai rental enquiries into checked shortlists and drafted replies"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["duckdb>=1.3"]
+
+[dependency-groups]
+dev = ["pre-commit>=4", "pytest>=8", "ruff>=0.14"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["../scripts"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "../scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S608"]
