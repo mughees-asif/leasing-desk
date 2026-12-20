@@ -7,6 +7,8 @@ from dataclasses import asdict
 from datetime import date
 from pathlib import Path
 
+import duckdb
+
 from .rents.importer import ImportReport, SourceFormatError, import_rents
 from .rents.report import build_report, to_markdown
 
@@ -20,6 +22,8 @@ def main(argv: list[str]) -> int:
         print(f"File not found: {error.filename}", file=sys.stderr)
     except SourceFormatError as error:
         print(error, file=sys.stderr)
+    except (OSError, duckdb.Error) as error:
+        print(str(error).splitlines()[0], file=sys.stderr)
     return 2
 
 

@@ -42,6 +42,7 @@ def test_keeps_a_normal_contract(run):
             "Example Tower",
             "Dubai Marina",
             "Marsa Dubai",
+            date(2026, 12, 19),
         )
     ]
 
@@ -49,7 +50,11 @@ def test_keeps_a_normal_contract(run):
 @pytest.mark.parametrize(
     "reason,row",
     [
+        ("no_record_id", {"contract_id": " "}),
+        ("no_record_id", {"line_number": ""}),
         ("not_residential", {"property_usage_en": "Commercial"}),
+        ("not_flat_or_villa", {"ejari_property_type_id": "99999999999999999999"}),
+        ("not_flat_or_villa", {"ejari_property_type_id": "inf"}),
         ("not_flat_or_villa", {"ejari_property_type_id": "4"}),  # labour camp
         ("renewal", {"contract_reg_type_id": "2"}),
         ("several_properties", {"no_of_prop": "3"}),
@@ -64,9 +69,9 @@ def test_keeps_a_normal_contract(run):
     ],
 )
 def test_drops_with_reason(run, reason, row):
-    report, stored = run([row])
+    report, stored = run([{"contract_id": "GOOD"}, row])
     assert report.dropped == {reason: 1}
-    assert stored == []
+    assert [kept[0] for kept in stored] == ["GOOD-1"]
 
 
 def test_keeps_only_the_first_of_a_repeated_record(run):
@@ -195,3 +200,60 @@ def test_names_are_trimmed_and_empty_names_are_null(run):
 def test_leaves_no_temporary_files(tmp_path, make_csv):
     import_rents([make_csv(tmp_path / "r.csv", [{}])], tmp_path / "rents.parquet", since=SINCE)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["r.csv", "rents.parquet"]
+
+
+def test_contract_with_several_lines_is_dropped_even_if_it_claims_one_home(run):
+    """The yearly amount is for the whole contract, so each line would overstate the rent."""
+    lines = [{"contract_id": "MANY", "line_number": str(i)} for i in range(1, 4)]
+    report, stored = run([{}, *lines])
+    assert report.dropped == {"several_properties": 3}
+    assert len(stored) == 1
+
+
+def test_overlapping_downloads_keep_the_newer_row(tmp_path, make_csv):
+    june = {"annual_amount": "100000", "load_timestamp": "2026-06-01T10:00:00.000Z"}
+    december = {"annual_amount": "130000", "load_timestamp": "2026-12-01T10:00:00.000Z"}
+    sources = [make_csv(tmp_path / "a.csv", [june]), make_csv(tmp_path / "b.csv", [december])]
+    out = tmp_path / "rents.parquet"
+    assert import_rents(sources, out, since=SINCE).dropped == {"duplicate": 1}
+    assert rows_in(out)[0][2] == 130000.0
+
+
+def refuses(tmp_path, source, message):
+    """The import stops with `message` and leaves the previous output alone."""
+    out = tmp_path / "rents.parquet"
+    out.write_bytes(b"previous")
+    with pytest.raises(SourceFormatError, match=message):
+        import_rents([source], out, since=SINCE)
+    assert out.read_bytes() == b"previous"
+
+
+def test_unclosed_quote_that_swallows_rows_stops_the_import(tmp_path, make_csv):
+    rows = [{"contract_id": f"C{i}"} for i in range(1_000)]
+    source = make_csv(tmp_path / "rents.csv", rows)
+    text = source.read_text(encoding="utf-8").replace("Example Tower", '"Example Tower', 1)
+    source.write_text(text, encoding="utf-8", newline="")
+    refuses(tmp_path, source, "lines could not be matched to rows")
+
+
+def test_line_break_inside_a_quoted_name_is_reported_not_fatal(run):
+    report, _ = run([{"project_name_en": "Tower\nA"}, {"contract_id": "CRT2"}])
+    assert report.rows_kept == 2
+    assert report.unmatched_lines == 1
+
+
+def test_nothing_usable_stops_the_import_and_says_why(tmp_path, make_csv):
+    rows = [{"contract_id": f"C{i}", "contract_start_date": "2026/06/01"} for i in range(3)]
+    refuses(tmp_path, make_csv(tmp_path / "a.csv", rows), "No usable.*not_about_a_year: 3")
+    refuses(tmp_path, make_csv(tmp_path / "b.csv", []), "No usable")
+
+
+def test_unreadable_publish_date_stops_the_import(tmp_path, make_csv):
+    source = make_csv(tmp_path / "a.csv", [{"load_timestamp": "sometime"}])
+    refuses(tmp_path, source, "load_timestamp")
+
+
+def test_interrupted_download_stops_the_import(tmp_path, make_csv):
+    source = make_csv(tmp_path / "a.csv.gz", [{"contract_id": f"C{i}"} for i in range(5_000)])
+    source.write_bytes(source.read_bytes()[:-2_000])
+    refuses(tmp_path, source, r"a\.csv\.gz is incomplete or damaged")

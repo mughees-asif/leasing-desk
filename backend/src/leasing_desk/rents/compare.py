@@ -19,7 +19,11 @@ SIZE_TOLERANCE = 0.20
 MAX_DATA_AGE_DAYS = 90
 SOURCE = "Source: Dubai Land Department, Rent Contracts, Dubai Open Data Licence"
 
-NEWEST = "SELECT max(start_date) FROM read_parquet($store) WHERE start_date <= $as_of"
+# Contracts can be registered before they start, so a later start does not mean a newer file.
+NEWEST = """
+SELECT max(start_date) FROM read_parquet($store)
+WHERE start_date <= $as_of AND start_date <= published
+"""
 
 SIMILAR = """
 SELECT record_id, start_date, annual_aed, project

@@ -9,16 +9,18 @@ import re
 import sys
 from pathlib import Path
 
+GAP = r"[\s().\-\u2010-\u2015]{0,3}"
 UAE_MOBILE = re.compile(
     r"(?<!\d)(?<!\d\.)"  # not inside a longer number or after a decimal point
-    r"(?:(?:\+|00)?971[\s-]?(?:\(0\)|0)?[\s-]?|0)"
-    r"5[024568](?:[\s-]?\d){7}"
+    rf"(?:(?:\+|00)?971{GAP}(?:0{GAP})?|0)"
+    rf"5[024568](?:{GAP}\d){{7}}"
     r"(?!\d)"
 )
+ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "0123456789" * 2)
 
 
 def find_phone_numbers(text: str) -> list[str]:
-    return UAE_MOBILE.findall(text)
+    return UAE_MOBILE.findall(text.translate(ARABIC_DIGITS))
 
 
 def main(argv: list[str]) -> int:

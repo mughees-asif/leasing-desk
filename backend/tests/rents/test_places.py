@@ -57,3 +57,13 @@ def test_every_alias_points_to_a_known_place_with_one_display_name():
         key = (row["kind"], row["slug"])
         assert key in places
         assert names.setdefault(key, row["display_name"]) == row["display_name"]
+
+
+def test_register_names_resolve_to_themselves():
+    """An alias must not redirect a name that the register already uses."""
+    redirected = set()
+    for row in csv.DictReader(PLACES.open(encoding="utf-8")):
+        if row["kind"] == "community" and resolve_place(row["name_en"]).slug != row["slug"]:
+            redirected.add(row["name_en"])
+    # 53 contracts use this name; nearly all of Dubai Hills is under "Dubai Hills Estate".
+    assert redirected == {"DUBAI HILLS"}

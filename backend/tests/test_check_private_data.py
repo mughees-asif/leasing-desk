@@ -4,6 +4,7 @@ from check_private_data import find_phone_numbers, main
 
 # Joined so that this file passes its own check.
 MOBILE = "50" + "1234567"
+ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 
 @pytest.mark.parametrize(
@@ -16,6 +17,12 @@ MOBILE = "50" + "1234567"
         "050-" + "123-4567",
         "+971 (0)50 " + "123 4567",
         "wa.me/971" + MOBILE,
+        "050." + "123.4567",
+        "(050) " + "123 4567",
+        "050 - " + "1234567",
+        "050  " + "123  4567",
+        "050\N{NON-BREAKING HYPHEN}" + "123\N{NON-BREAKING HYPHEN}4567",
+        ("0" + MOBILE).translate(ARABIC_DIGITS),
     ],
 )
 def test_finds_uae_mobile_numbers(text):
@@ -23,7 +30,7 @@ def test_finds_uae_mobile_numbers(text):
 
 
 @pytest.mark.parametrize(
-    "text", ["AED 130,000", "contract 20501234567890", "2026-12-20", "0.0501234567"]
+    "text", ["AED 130,000", "contract 20501234567890", "2026-12-20", "0.0501234567", "0.501234567"]
 )
 def test_ignores_other_numbers(text):
     assert find_phone_numbers(text) == []

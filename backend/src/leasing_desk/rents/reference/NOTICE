@@ -7,7 +7,8 @@ ejari_property_sub_type.csv
   https://github.com/taza-ae/dubai-property-codes
 
 places.csv
-  Source: Taza (https://taza.ae), dubai-area-names, CC BY 4.0. Changed: reduced to the place names
+  Source: Taza (https://taza.ae), dubai-area-names, CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Changed: reduced to the place names
   used in the Rent Contracts register, one row for each place.
   https://github.com/taza-ae/dubai-area-names
   The names come from open data of the Dubai Land Department and Dubai Municipality, under the

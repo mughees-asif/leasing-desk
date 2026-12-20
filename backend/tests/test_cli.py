@@ -39,3 +39,15 @@ def test_wrong_file_gives_one_line_error_and_exit_2(tmp_path, capsys):
     out = tmp_path / "x.parquet"
     assert main(["rents", "import", str(source), "--out", str(out), "--since", "2025-01-01"]) == 2
     assert "other.csv is missing: contract_id" in capsys.readouterr().err
+
+
+def test_unreadable_inputs_give_one_line_error_and_exit_2(tmp_path, capsys, make_csv):
+    out = tmp_path / "x.parquet"
+    command = ["rents", "import", str(tmp_path), "--out", str(out), "--since", "2025-01-01"]
+    assert main(command) == 2  # a folder, not a file
+    source = make_csv(tmp_path / "rents.csv", [{}])
+    assert main([*command[:2], str(source), *command[3:]]) == 0
+    capsys.readouterr()
+    out.write_bytes(b"damaged")
+    assert main(["rents", "report", "--store", str(out), "--out", str(tmp_path / "x.md")]) == 2
+    assert capsys.readouterr().err.count("\n") == 1

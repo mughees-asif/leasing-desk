@@ -112,6 +112,14 @@ def test_old_download_gives_no_comparison(compare):
     assert_no_figures(result)
 
 
+def test_contracts_registered_ahead_do_not_make_an_old_download_look_fresh(compare):
+    published = {"load_timestamp": "2026-06-01T10:00:00.000Z"}
+    ahead = contracts(1, start=date(2026, 11, 1), prefix="X", master_project_en="Business Bay")
+    rows = [row | published for row in contracts(50, start=date(2026, 4, 1)) + ahead]
+    assert compare(rows).status == "out_of_date"
+    assert compare(rows, as_of=date(2026, 6, 2)).status == "ok"
+
+
 def test_quiet_place_is_fine_when_the_download_is_recent(compare):
     recent_elsewhere = contracts(
         1, start=date(2026, 12, 10), prefix="X", master_project_en="Business Bay"

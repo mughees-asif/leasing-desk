@@ -56,8 +56,8 @@ def test_passes_at_twenty_cells(report):
     assert result.reasons == ()
     assert result.coverage == pytest.approx(20 / 24)
     assert len(result.cells) == 24
-    assert result.cells[0] == ("Dubai Marina", 1, 10, 120_000)
-    assert result.cells[-1][2:] == (0, None)
+    assert result.cells[0] == ("Dubai Marina", 1, "ok", 10, 120_000)
+    assert result.cells[-1][2:] == ("too_few", 0, None)
     assert result.project_named_share == 0.5
 
 
@@ -78,10 +78,18 @@ def test_fails_when_newest_contract_is_46_days_old(report):
     assert result.reasons == ("The newest contract is 46 days older than the file; limit is 45.",)
 
 
-def test_empty_import_fails_without_crashing(report):
-    result, imported = report([{"property_usage_en": "Commercial"}])
-    assert not result.passed
-    assert "No usable contracts." in result.reasons
+def test_old_contracts_are_called_out_of_date_not_too_few(report):
+    result, imported = report(rows_for(CELLS, newest=LOADED - timedelta(days=112)))
+    assert result.reasons == ("The newest contract is 112 days older than the file; limit is 45.",)
+    text = to_markdown(result, imported)
+    assert "| Dubai Marina | 1 | 10 | out of date |" in text
+    assert "too few" not in text
+
+
+def test_only_future_contracts_fails_without_crashing(report):
+    future = {"contract_start_date": "2027-03-01", "contract_end_date": "2028-02-28"}
+    result, imported = report([future])
+    assert result.reasons == ("No contract had started when the file was published.",)
     assert "Fail" in to_markdown(result, imported)
 
 

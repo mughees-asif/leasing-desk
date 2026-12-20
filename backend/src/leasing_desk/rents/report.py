@@ -6,7 +6,7 @@ from pathlib import Path
 
 import duckdb
 
-from .compare import SOURCE, RentQuery, compare_rents
+from .compare import SOURCE, RentComparison, RentQuery, compare_rents
 from .importer import ImportReport
 from .places import resolve_place
 
@@ -34,7 +34,8 @@ class DataReport:
     passed: bool
     reasons: tuple[str, ...]
     coverage: float
-    cells: tuple[tuple[str, int, int, int | None], ...]  # place, bedrooms, records, median
+    # place, bedrooms, status, records, median
+    cells: tuple[tuple[str, int, str, int, int | None], ...]
     project_named_share: float
     newest_start: date | None
 
@@ -48,10 +49,11 @@ def build_report(store: Path, imported: ImportReport) -> DataReport:
         ).fetchall()[0][0]
 
     newest, loaded_on = imported.newest_start, imported.loaded_on
-    if newest is None or loaded_on is None:
-        return DataReport(False, ("No usable contracts.",), 0.0, (), project_share, newest)
+    if newest is None:
+        reason = "No contract had started when the file was published."
+        return DataReport(False, (reason,), 0.0, (), project_share, newest)
 
-    results = []
+    results: list[tuple[str, int, RentComparison]] = []
     for name in PLACE_NAMES:
         place = resolve_place(name)
         for bedrooms in BEDROOMS:
@@ -59,13 +61,14 @@ def build_report(store: Path, imported: ImportReport) -> DataReport:
             results.append((place.name, bedrooms, compare_rents(store, query)))
 
     enough = sum(result.status == "ok" for _, _, result in results)
+    out_of_date = any(result.status == "out_of_date" for _, _, result in results)
     lag = (loaded_on - newest).days
     reasons = []
     if lag > MAX_LAG_DAYS:
         reasons.append(
             f"The newest contract is {lag} days older than the file; limit is {MAX_LAG_DAYS}."
         )
-    if enough < MIN_CELLS:
+    if enough < MIN_CELLS and not out_of_date:
         reasons.append(
             f"Only {enough} of {len(results)} place and size checks have enough records;"
             f" need {MIN_CELLS}."
@@ -74,9 +77,7 @@ def build_report(store: Path, imported: ImportReport) -> DataReport:
         passed=not reasons,
         reasons=tuple(reasons),
         coverage=enough / len(results),
-        cells=tuple(
-            (name, beds, result.count, result.median_aed) for name, beds, result in results
-        ),
+        cells=tuple((name, beds, r.status, r.count, r.median_aed) for name, beds, r in results),
         project_named_share=project_share,
         newest_start=newest,
     )
@@ -95,9 +96,10 @@ def to_markdown(report: DataReport, imported: ImportReport) -> str:
             *([""] if report.reasons else []),
             "| Measure | Value |",
             "|---|---|",
-            f"| File published | {imported.loaded_on or 'unknown'} |",
+            f"| File published | {imported.loaded_on} |",
             f"| Newest contract start | {report.newest_start or 'none'} |",
             f"| Rows read | {imported.rows_read:,} |",
+            f"| Lines not matched to a row | {imported.unmatched_lines:,} |",
             f"| Rows kept | {imported.rows_kept:,} |",
             f"| Place and size checks with enough records | {report.coverage:.0%} |",
             f"| Kept contracts that name a project | {report.project_named_share:.0%} |",
@@ -113,8 +115,8 @@ def to_markdown(report: DataReport, imported: ImportReport) -> str:
             "| Place | Bedrooms | Contracts | Median, AED a year |",
             "|---|---|---|---|",
             *(
-                f"| {place} | {beds} | {count:,} | {_amount(median)} |"
-                for place, beds, count, median in report.cells
+                f"| {place} | {beds} | {count:,} | {_result(status, median)} |"
+                for place, beds, status, count, median in report.cells
             ),
             "",
             f"{SOURCE}. Not endorsed by the department.",
@@ -123,5 +125,5 @@ def to_markdown(report: DataReport, imported: ImportReport) -> str:
     )
 
 
-def _amount(aed: int | None) -> str:
-    return "too few" if aed is None else f"{aed:,}"
+def _result(status: str, median: int | None) -> str:
+    return status.replace("_", " ") if median is None else f"{median:,}"

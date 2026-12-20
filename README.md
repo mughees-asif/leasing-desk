@@ -25,7 +25,7 @@ uv run pytest
 
 ## Rent data
 
-1. Download Rent Contracts from the [Dubai Data portal](https://data.dubai/en/l/468586) into `backend/data/`, which git ignores. It is a large file and may come in several parts.
+1. Download Rent Contracts from the [Dubai Data portal](https://data.dubai/en/l/468586) into `backend/data/`, which git ignores. It is a large file and may come in several parts. Keep only one download in the folder.
 2. Clean it, keeping contracts that started in the last two years or so:
 
    ```bash
