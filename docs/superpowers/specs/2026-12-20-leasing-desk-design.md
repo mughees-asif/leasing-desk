@@ -88,8 +88,9 @@ One agent handles one enquiry. It has limits on steps, time and cost, and return
 ## Data
 
 - **Listings:** a CSV export from the brokerage. Each brokerage has a column-mapping file. CRM connections come later, only if a partner needs one.
-- **Registered rents:** Dubai Land Department open data. **Not yet confirmed:** how fresh it is, whether we can download it reliably, and its terms of use. This is the first thing to test.
-- **Building names:** listings and official records spell them differently. We compare rules, text similarity and embeddings, and keep the simplest that performs well.
+- **Registered rents:** the Rent Contracts file on the Dubai Data portal, downloaded by a person. Public guides report that it is refreshed about daily and that its licence allows commercial use with credit. The first plan confirms this on the real file. We do not call the Land Department's search form from code, because it is protected by a captcha.
+- **No building names:** rent contracts name the project, community and area, but not the building. A comparison therefore says which level it used, such as "same project" or "same community", and never claims to be for the same building.
+- **Place and project names:** market names differ from official ones. JLT, for example, is "DMCC Master Community". We compare rules, text similarity and embeddings, and keep the simplest that performs well.
 - **Demo:** made-up brokerages, listings and enquiries, clearly labelled, with real registered rents if the terms allow.
 
 ## Evaluation
@@ -97,7 +98,7 @@ One agent handles one enquiry. It has limits on steps, time and cost, and return
 | Set | Size | Measures |
 |---|---|---|
 | Enquiry understanding | 100 | Accuracy for each field; firm versus flexible |
-| Building matching | 150 | Correct matches; wrong matches counted separately |
+| Place and project matching | 150 | Correct matches; wrong matches counted separately |
 | Shortlists | 40 | Firm requirements broken; agreement with a human ranking |
 | Evidence | Taken from shortlist runs | Claims the cited record does not support |
 | Hostile text | 30 | Instructions hidden in listings or enquiries that change the result |
@@ -121,7 +122,7 @@ A person checks every label. Labels written by a model and unchecked do not coun
 
 - **Backend:** Python with FastAPI. Agent loop written directly on the Claude API, so limits and traces stay visible and testable.
 - **Frontend:** TypeScript with Next.js.
-- **Database:** Postgres, also used for background jobs and vectors if embeddings earn their place.
+- **Database:** Postgres, also used for background jobs and vectors if embeddings earn their place. Rent records are read-only, so they stay in a file queried with DuckDB.
 - **Models:** set in configuration. A smaller model reads enquiries and a stronger one investigates, confirmed by evaluation.
 - **Hosting:** AWS with CDK. One small environment, with a spending limit on the public demo.
 - **Checks on every change:** tests, linting and a small evaluation set. The full set runs on demand.
