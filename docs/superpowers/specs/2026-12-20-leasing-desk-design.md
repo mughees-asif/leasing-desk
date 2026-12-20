@@ -113,7 +113,7 @@ A person checks every label. Labels written by a model and unchecked do not coun
 
 ## Privacy and security
 
-- Names and phone numbers are removed before text goes to Claude, and restored in the browser.
+- Phone numbers, emails and the client name the broker enters are removed in the browser before text goes to Claude, and restored there. A name left only in the message is not detected, and the screen says so.
 - Each brokerage's data is separate, and tests prove one cannot read another's.
 - Enquiries are deleted after 30 days by default.
 - Listing and enquiry text is treated as data, never as instructions.
