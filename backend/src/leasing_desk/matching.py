@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
-from .enquiry import Need, Reading
+from .enquiry import BASICS, Need, Reading
 from .listings import Listing
 from .rents.places import Place, resolve_place
 
@@ -42,6 +42,7 @@ class Shortlist:
     considered: int
     removed_by: dict[str, int]  # need kind -> homes it ruled out; one home can count for several
     not_understood: tuple[str, ...]  # the client's words that could not be used
+    not_applied: tuple[str, ...] = ()  # needs the client stated that could not filter homes
 
 
 def build_shortlist(reading: Reading, listings: list[Listing]) -> Shortlist:
@@ -58,6 +59,11 @@ def build_shortlist(reading: Reading, listings: list[Listing]) -> Shortlist:
                 continue
             places[need.text] = place
         needs[need.kind].append(need)
+
+    stated = {need.kind for need in reading.needs} | set(reading.unclear_kinds)
+    unused = stated - set(needs) - {"pets"}
+    order = [*BASICS, "home_type", "cheques", "pets", "furnished", "metro"]
+    not_applied = tuple(kind for kind in order if kind in unused)
 
     matches, removed_by = [], Counter()
     for listing in listings:
@@ -79,6 +85,7 @@ def build_shortlist(reading: Reading, listings: list[Listing]) -> Shortlist:
         considered=len(listings),
         removed_by=dict(removed_by),
         not_understood=tuple(dict.fromkeys(not_understood)),
+        not_applied=not_applied,
     )
 
 

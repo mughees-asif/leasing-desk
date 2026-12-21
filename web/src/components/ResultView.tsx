@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Match, Result } from "@/lib/api";
 import { restore } from "@/lib/privacy";
-import { aed, markMessage, rentBar, summarise, type Segment } from "@/lib/reading";
+import { aed, day, headline, markMessage, rentBar, summarise, type Segment } from "@/lib/reading";
 import type { Entry } from "./Desk";
 
 const MISSING: Record<string, string> = {
@@ -43,6 +43,7 @@ export function ResultView({
   const { segments, unplaced } = markMessage(entry.text, needs, unclear);
   const { matches, fitting, considered, removed_by } = result.shortlist;
   const missing = result.missing.map((kind) => MISSING[kind] ?? kind);
+  const notApplied = (result.shortlist.not_applied ?? []).map((kind) => MISSING[kind] ?? KINDS[kind] ?? kind);
   const source = matches.find((m) => m.rent_check.comparison)?.rent_check.comparison?.source;
 
   return (
@@ -61,6 +62,9 @@ export function ResultView({
             <p className="m-0 text-sm text-muted">Also understood: {unplaced.join("; ")}</p>
           )}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm">
+            {notApplied.length > 0 && (
+              <span className="chip">Could not use: {notApplied.join(", ")}. The reply asks.</span>
+            )}
             {missing.length > 0 && <span className="chip">Not mentioned: {missing.join(", ")}</span>}
             <details>
               <summary className="link">See what Claude was sent</summary>
@@ -74,7 +78,7 @@ export function ResultView({
 
         <section aria-labelledby="homes" className="flex flex-col gap-3.5">
           <h2 id="homes" className="m-0 text-[22px] font-semibold">
-            {headline(fitting, considered, matches.length)}
+            {headline(fitting, considered, matches.length, result.shortlist.not_applied ?? [])}
           </h2>
           {considered > fitting && (
             <details open={fitting === 0}>
@@ -214,8 +218,17 @@ function RentBar({ rent, check }: { rent: number; check: Match["rent_check"] }) 
         </div>
       </div>
       <div className="text-[13px] leading-snug text-muted">
-        {aed(c.count)} similar contracts {where}, last {c.window_days} days
+        {aed(c.count)} similar contracts {where}
+        {c.earliest_start && c.latest_start
+          ? `, started between ${day(c.earliest_start)} and ${day(c.latest_start)}`
+          : `, last ${c.window_days} days`}
       </div>
+      {c.record_ids.length > 0 && (
+        <details className="text-[13px] text-muted">
+          <summary className="link">Contract numbers</summary>
+          <p className="m-0 mt-1 break-words">{c.record_ids.join(", ")}</p>
+        </details>
+      )}
     </div>
   );
 }
@@ -315,12 +328,6 @@ function ReplyPanel({ who, reply, onChange }: { who: string; reply: string; onCh
       </p>
     </section>
   );
-}
-
-function headline(fitting: number, considered: number, shown: number): string {
-  if (!fitting) return `None of the ${considered} homes fit`;
-  const fit = `${fitting} of ${considered} homes ${fitting === 1 ? "fits" : "fit"}`;
-  return fitting > shown ? `${fit}. These are the best ${shown}` : fit;
 }
 
 function usageLine(result: Result): string {

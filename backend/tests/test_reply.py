@@ -1,4 +1,5 @@
 from dataclasses import replace
+from datetime import date
 
 import pytest
 from test_matching import HOME
@@ -170,3 +171,75 @@ def test_arabic_cheques_follow_the_number(cheques, words):
 def test_no_match_suggests_widening_the_search():
     reply, _ = draft(Writer(), need("bedrooms", number=4))
     assert reply.endswith("Would you consider a different area or budget?")
+
+
+# Review fixes: Claude may only mention what this home actually meets for this client.
+
+
+def test_a_missed_wish_may_not_be_claimed():
+    writer = Writer([("A", "The landlord is happy with your cheques.")])
+    reply, _ = draft(writer, need("cheques", number=6, strength="flexible"))
+    assert "happy with your cheques" not in reply
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "The landlord takes six cheques, just as you wanted.",
+        "It is about fifty thousand.",
+        "It has three bedrooms.",
+        "يطلب المالك خمسين ألفًا.",
+        "It is well below market rent for the area.",
+        "These are great deals.",
+        "The rent is negotiable.",
+        "Very affordable for the area.",
+        "Perfect for your puppy.",
+    ],
+)
+def test_figures_in_words_price_talk_and_unconfirmed_pets_are_rejected(sentence):
+    reply, _ = draft(Writer([("A", sentence)]), homes=[replace(HOME, pets=None)])
+    assert sentence not in reply
+
+
+def test_a_statement_about_moving_in_needs_a_confirmed_date():
+    homes = [replace(HOME, available_from=None)]
+    reply, _ = draft(Writer(closing="It is ready for you to move in tomorrow."), homes=homes)
+    assert "tomorrow" not in reply
+
+
+def test_a_question_about_moving_in_is_fine():
+    homes = [replace(HOME, available_from=None)]
+    reply, _ = draft(Writer(closing="When would you like to move in?"), homes=homes)
+    assert reply.endswith("When would you like to move in?")
+
+
+def test_a_date_that_is_too_late_may_not_be_praised():
+    home = replace(HOME, available_from=date(2027, 3, 1))
+    writer = Writer([("A", "It is available soon.")])
+    reply, _ = draft(writer, need("move_in", "2027-01-15", strength="flexible"), homes=[home])
+    assert "available soon" not in reply
+
+
+def test_a_confirmed_fact_the_client_did_not_ask_about_may_be_mentioned():
+    reply, _ = draft(Writer([("A", "Pets are welcome here.")]))
+    assert "Pets are welcome here." in reply
+
+
+def test_claude_is_told_what_each_home_meets():
+    writer = Writer()
+    draft(writer, need("cheques", number=6, strength="flexible"), need("pets", "yes"))
+    mentionable = writer.calls[0][2].split("may mention: ")[1].split("\n")[0].split(", ")
+    assert "pets" in mentionable
+    assert "cheques" not in mentionable
+
+
+def test_place_not_applied_means_code_writes_the_opening_and_asks_for_the_area():
+    homes = [HOME]
+    reading = Reading("en", (need("place", "Marinaa"),), ())
+    shortlist = build_shortlist(reading, homes)
+    writer = Writer(opening="These match everything!", closing="Shall we view them?")
+    reply, _ = draft_reply("[CLIENT] here", reading, shortlist, writer)
+    assert reply.startswith("Hi [CLIENT], thanks for your message. These homes fit some of")
+    assert "match everything" not in reply
+    assert "which area you prefer" in reply
+    assert "It looks over the lake." in reply

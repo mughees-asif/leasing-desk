@@ -73,7 +73,7 @@ def test_each_purpose_uses_its_model_and_price():
         (lambda: reply(None, "refusal"), "refused"),
         (lambda: reply("I cannot help", "refusal"), "refused"),
         (lambda: reply('{"wor', "max_tokens"), "cut_off"),
-        (lambda: reply('{"other": 1}'), "unavailable"),
+        (lambda: reply('{"other": 1}'), "bad_answer"),
         (lambda: httpx2.Response(401, json={"error": {"message": "bad key"}}), "unavailable"),
     ],
 )

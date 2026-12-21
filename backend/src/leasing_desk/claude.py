@@ -23,7 +23,9 @@ LONG_PROMPT_PRICES = {"claude-haiku-5-5": (0.50, 2.50)}
 
 
 class ClaudeError(Exception):
-    def __init__(self, kind: Literal["unavailable", "refused", "cut_off", "not_a_sample"]) -> None:
+    def __init__(
+        self, kind: Literal["unavailable", "refused", "cut_off", "bad_answer", "not_a_sample"]
+    ) -> None:
         super().__init__(kind)
         self.kind = kind
 
@@ -73,7 +75,7 @@ class LiveClaude:
                 "".join(block.text for block in message.content if block.type == "text")
             )
         except ValidationError as error:
-            raise ClaudeError("unavailable") from error
+            raise ClaudeError("bad_answer") from error
 
         read, written = message.usage.input_tokens, message.usage.output_tokens
         seconds = round(time.monotonic() - started, 2)

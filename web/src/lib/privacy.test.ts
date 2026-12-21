@@ -77,3 +77,23 @@ describe("restore", () => {
     expect(restore("call [PHONE] or [PHONE 9]", {})).toBe("call [PHONE] or [PHONE 9]");
   });
 });
+
+describe("mask, review fixes", () => {
+  it("masks an Arabic name with a joined prefix, and keeps the prefix", () => {
+    for (const prefix of ["و", "ب", "ل", "ف", "ك"]) {
+      expect(mask(`اتصل ${prefix}عمر غدا`, "عمر").text).toBe(`اتصل ${prefix}[CLIENT] غدا`);
+    }
+  });
+
+  it("does not take an Arabic word that only ends in the name", () => {
+    expect(mask("كلمة سعمر", "عمر").text).toBe("كلمة سعمر");
+  });
+
+  it("masks a two-word name with any spacing", () => {
+    expect(mask("I am Ana  Maria\nAna\nMaria", "Ana Maria").text).toBe("I am [CLIENT]\n[CLIENT 2]");
+  });
+
+  it("masks a UAE mobile written without the leading 0", () => {
+    expect(mask("call 50 123 " + "4567", "").text).toBe("call [PHONE 1]");
+  });
+});

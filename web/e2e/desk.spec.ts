@@ -90,7 +90,7 @@ test("rent checks show the usual range and how many contracts it rests on", asyn
   await page.route("**/api/enquiries", (route) => route.fulfill({ json: withRents }));
   await chooseSample(page, /Two bedroom near the metro/);
   await expect(page.getByText("Within the usual range").first()).toBeVisible();
-  await expect(page.getByText(/similar contracts nearby, last 90 days/).first()).toBeVisible();
+  await expect(page.getByText(/similar contracts nearby, started between/).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "data.dubai" })).toHaveAttribute("href", /data\.dubai/);
 });
 
@@ -112,4 +112,69 @@ test("the session keeps each enquiry and its edited reply", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "What Daniel asked for" })).toBeVisible();
   await page.getByRole("navigation", { name: "Enquiries" }).getByRole("button", { name: /Sara/ }).click();
   await expect(reply).toHaveValue("My own words");
+});
+
+
+test("a failed enquiry stays in the session with its text, even while another one runs", async ({ page }) => {
+  let release: () => void = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/api/enquiries", async (route) => {
+    if (route.request().postData()?.includes("Aisha")) {
+      await held;
+      return route.fulfill({ status: 503, json: { error: "unavailable", message: "Claude could not be reached." } });
+    }
+    return route.fallback();
+  });
+  await page.goto("/");
+  await page.getByLabel("Their message, in English or Arabic").fill("Hi, Aisha here. 1 bed in JVC, 70k");
+  await page.getByRole("button", { name: "Find homes" }).click();
+  await page.getByRole("button", { name: "New enquiry" }).click();
+  await page.getByRole("button", { name: /Nothing matches/ }).click();
+  await expect(page.getByRole("heading", { name: "What Daniel asked for" })).toBeVisible();
+  release();
+
+  const session = page.getByRole("navigation", { name: "Enquiries" });
+  await expect(session.getByRole("button", { name: /Client.*Failed/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What Daniel asked for" })).toBeVisible();
+  await session.getByRole("button", { name: /Client.*Failed/ }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toBeFocused();
+  await expect(page.getByLabel("Their message, in English or Arabic")).toHaveValue("Hi, Aisha here. 1 bed in JVC, 70k");
+});
+
+test("typing a new enquiry is not lost when an earlier one finishes", async ({ page }) => {
+  let release: () => void = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/api/enquiries", async (route) => {
+    await held;
+    return route.fallback();
+  });
+  await chooseSample(page, /Two bedroom near the metro/);
+  await page.getByRole("button", { name: "New enquiry" }).click();
+  await expect(page.getByLabel("Their message, in English or Arabic")).toHaveValue("");
+  await page.getByLabel("Client's name").fill("Nadia");
+  await page.getByLabel("Their message, in English or Arabic").fill("Studio in JLT");
+  release();
+  await expect(page.getByRole("navigation", { name: "Enquiries" }).getByRole("button", { name: /Sara.*3 homes/ })).toBeVisible();
+  await expect(page.getByLabel("Client's name")).toHaveValue("Nadia");
+  await expect(page.getByLabel("Their message, in English or Arabic")).toHaveValue("Studio in JLT");
+});
+
+test("focus moves to the reading heading after sending", async ({ page }) => {
+  let release: () => void = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/api/enquiries", async (route) => {
+    await held;
+    return route.fallback();
+  });
+  await chooseSample(page, /Two bedroom near the metro/);
+  await expect(page.getByRole("heading", { name: "What Sara asked for" })).toBeFocused();
+  release();
+});
+
+test("rent checks show the contract dates and numbers", async ({ page }) => {
+  await page.route("**/api/enquiries", (route) => route.fulfill({ json: withRents }));
+  await chooseSample(page, /Two bedroom near the metro/);
+  await expect(page.getByText(/started between \d+ \w+ \d{4} and \d+ \w+ \d{4}/).first()).toBeVisible();
+  await page.getByText("Contract numbers").first().click();
+  await expect(page.getByText("CRT-TEST-1").first()).toBeVisible();
 });

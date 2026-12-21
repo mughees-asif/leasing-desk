@@ -127,3 +127,16 @@ function sameText(a: string, b: string): boolean {
 function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+const UNUSED: Record<string, string> = { bedrooms: "bedrooms", budget: "budget", place: "area", move_in: "move-in date" };
+
+/** How many homes fit, and which of the client's needs could not be used to choose them. */
+export function headline(fitting: number, considered: number, shown: number, notApplied: string[]): string {
+  if (!fitting) return `None of the ${considered} homes fit`;
+  const fit = `${fitting} of ${considered} homes ${fitting === 1 ? "fits" : "fit"}`;
+  if (notApplied.length) {
+    const unused = notApplied.map((kind) => `the ${UNUSED[kind] ?? kind.replace("_", " ")}`);
+    return `${fit}, without ${unused.join(" or ")}`;
+  }
+  return fitting > shown ? `${fit}. These are the best ${shown}` : fit;
+}

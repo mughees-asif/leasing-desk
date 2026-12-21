@@ -27,6 +27,7 @@ ERRORS = {
     "unavailable": (503, "Claude could not be reached. Your text is still here, so try again."),
     "refused": (502, "Claude did not answer this message. Check the text and try again."),
     "cut_off": (502, "The answer was cut short. Try again, or shorten the message."),
+    "bad_answer": (502, "Claude's answer was not in the expected form. Try again."),
     "not_a_sample": (422, "Without an API key, only the sample enquiries work."),
 }
 
@@ -95,6 +96,7 @@ def create_app(
                 "considered": shortlist.considered,
                 "removed_by": shortlist.removed_by,
                 "not_understood": shortlist.not_understood,
+                "not_applied": shortlist.not_applied,
             },
             "reply": reply,
             "usage": _usage(read=read_usage, write=write_usage),

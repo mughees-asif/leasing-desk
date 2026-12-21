@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Sample, Status } from "@/lib/api";
 import { mask } from "@/lib/privacy";
 
@@ -11,17 +11,21 @@ export function StartForm({
   error,
   samples,
   status,
+  onChange,
   onSend,
 }: {
   initial: { name: string; text: string };
   error: string | null;
   samples: Sample[];
   status: Status | null;
+  onChange?: (draft: { name: string; text: string }) => void;
   onSend: (name: string, text: string) => void;
 }) {
   const [name, setName] = useState(initial.name);
   const [text, setText] = useState(initial.text);
   const [empty, setEmpty] = useState(false);
+  const alert = useRef<HTMLDivElement>(null);
+  useEffect(() => alert.current?.focus(), []);
 
   return (
     <div className="box-border flex flex-1 flex-wrap justify-center gap-x-18 gap-y-10 px-4 py-8 md:px-7 md:py-11">
@@ -41,7 +45,10 @@ export function StartForm({
           id="client-name"
           value={name}
           autoComplete="off"
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setName(event.target.value);
+            onChange?.({ name: event.target.value, text });
+          }}
           className="box-border h-12 w-full max-w-[260px] rounded-[4px] border border-field px-3.5 text-base"
         />
         <label htmlFor="message" className="mt-1.5 text-[15px] font-semibold">
@@ -57,6 +64,7 @@ export function StartForm({
           onChange={(event) => {
             setText(event.target.value);
             setEmpty(false);
+            onChange?.({ name, text: event.target.value });
           }}
           className="box-border h-44 w-full rounded-[4px] border border-field p-4 text-lg leading-relaxed"
         />
@@ -66,7 +74,7 @@ export function StartForm({
           </p>
         )}
         {error && (
-          <div role="alert" className="rounded-[4px] bg-alert px-4 py-3 text-[15px] leading-normal">
+          <div ref={alert} role="alert" tabIndex={-1} className="rounded-[4px] bg-alert px-4 py-3 text-[15px] leading-normal">
             {error}
           </div>
         )}

@@ -23,7 +23,7 @@ export default defineConfig({
       env: { ANTHROPIC_API_KEY: "" },
     },
     {
-      command: "npm run build && npm run start -- -H 127.0.0.1 -p 3100",
+      command: "npm run build && npm run start -- -p 3100",
       url: "http://127.0.0.1:3100",
       env: { API_URL: "http://127.0.0.1:8100" },
       timeout: 240_000,

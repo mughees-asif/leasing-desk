@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Check, Need } from "./api";
-import { markMessage, meaning, rentBar, summarise } from "./reading";
+import { headline, markMessage, meaning, rentBar, summarise } from "./reading";
 
 const need = (kind: string, quote: string, extra: Partial<Need> = {}): Need => ({
   kind,
@@ -117,5 +117,18 @@ describe("summarise", () => {
 
   it("handles a client with no needs", () => {
     expect(summarise([]).headline).toBe("No needs to check");
+  });
+});
+
+describe("headline", () => {
+  it.each([
+    [3, 40, 3, [], "3 of 40 homes fit"],
+    [1, 40, 1, [], "1 of 40 homes fits"],
+    [12, 40, 5, [], "12 of 40 homes fit. These are the best 5"],
+    [0, 40, 0, [], "None of the 40 homes fit"],
+    [12, 40, 5, ["place"], "12 of 40 homes fit, without the area"],
+    [3, 40, 3, ["budget", "place"], "3 of 40 homes fit, without the budget or the area"],
+  ])("%i fit of %i, %i shown, not applied %o", (fitting, considered, shown, notApplied, expected) => {
+    expect(headline(fitting, considered, shown, notApplied)).toBe(expected);
   });
 });

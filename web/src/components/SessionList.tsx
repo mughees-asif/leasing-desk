@@ -44,6 +44,7 @@ export function SessionList({
 }
 
 function statusOf(entry: Entry): string {
+  if (entry.error) return "Failed";
   if (!entry.result) return "Reading";
   const fitting = entry.result.shortlist.fitting;
   if (!fitting) return "No match";

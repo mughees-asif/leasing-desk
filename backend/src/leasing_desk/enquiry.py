@@ -94,6 +94,7 @@ class Reading:
     language: Literal["en", "ar", "mixed"]
     needs: tuple[Need, ...]
     unclear: tuple[str, ...]  # the client's words that could not be used
+    unclear_kinds: tuple[Kind, ...] = ()  # what those words were about
 
 
 def read_enquiry(text: str, claude: Claude, today: date) -> tuple[Reading, Usage]:
@@ -108,6 +109,7 @@ def read_enquiry(text: str, claude: Claude, today: date) -> tuple[Reading, Usage
     written = normalise(text)
     needs: list[Need] = []
     unclear: list[str] = []
+    unclear_kinds: list[Kind] = []
     for need in raw.needs:
         quote = normalise(need.quote)
         if not quote or quote not in written:
@@ -117,12 +119,15 @@ def read_enquiry(text: str, claude: Claude, today: date) -> tuple[Reading, Usage
             needs.append(usable)
         elif not usable and need.quote not in unclear:
             unclear.append(need.quote)
-    return Reading(raw.language, tuple(needs), tuple(unclear)), usage
+        if not usable and need.kind not in unclear_kinds:
+            unclear_kinds.append(need.kind)
+    reading = Reading(raw.language, tuple(needs), tuple(unclear), tuple(unclear_kinds))
+    return reading, usage
 
 
 def missing(reading: Reading) -> tuple[Kind, ...]:
-    """The basics the client has not mentioned."""
-    stated = {need.kind for need in reading.needs}
+    """The basics the client has not mentioned at all."""
+    stated = {need.kind for need in reading.needs} | set(reading.unclear_kinds)
     return tuple(kind for kind in BASICS if kind not in stated)
 
 

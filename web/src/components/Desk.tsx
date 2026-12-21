@@ -16,6 +16,7 @@ export type Entry = {
   found: Record<string, string>;
   result: Result | null;
   reply: string;
+  error: string | null;
 };
 
 /** The whole screen. Enquiries live only in this tab's memory. */
@@ -24,8 +25,9 @@ export function Desk() {
   const [samples, setSamples] = useState<Sample[]>([]);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
+  // What is typed in the new-enquiry form, kept while the broker looks at other enquiries.
   const [draft, setDraft] = useState({ name: "", text: "" });
-  const [error, setError] = useState<string | null>(null);
+  const [formKey, setFormKey] = useState(0);
   const nextId = useRef(1);
 
   useEffect(() => {
@@ -33,26 +35,34 @@ export function Desk() {
     getSamples().then(setSamples, () => setSamples([]));
   }, []);
 
-  async function send(name: string, text: string) {
+  /** Send an enquiry. A retry reuses the failed entry, so it keeps its place in the list. */
+  async function send(name: string, text: string, retry?: number) {
     const masked = mask(text, name);
-    const id = nextId.current++;
-    setDraft({ name, text });
-    setError(null);
-    setEntries((all) => [
-      ...all,
-      { id, name, text, masked: masked.text, found: masked.found, result: null, reply: "" },
-    ]);
+    const id = retry ?? nextId.current++;
+    const entry: Entry = {
+      id,
+      name,
+      text,
+      masked: masked.text,
+      found: masked.found,
+      result: null,
+      reply: "",
+      error: null,
+    };
+    setEntries((all) => (retry === undefined ? [...all, entry] : all.map((e) => (e.id === id ? entry : e))));
+    if (retry === undefined) {
+      setDraft({ name: "", text: "" });
+      setFormKey((key) => key + 1);
+    }
     setSelected(id);
     try {
       const result = await findHomes(masked.text);
       const reply = restore(result.reply, masked.found);
       setEntries((all) => all.map((e) => (e.id === id ? { ...e, result, reply } : e)));
-      setDraft({ name: "", text: "" });
     } catch (failure) {
-      // Back to the form, with the text still there.
-      setEntries((all) => all.filter((e) => e.id !== id));
-      setSelected((current) => (current === id ? null : current));
-      setError(failure instanceof ApiError ? failure.message : "Something went wrong. Try again.");
+      // The entry stays in the list with its text, so the broker can try again.
+      const error = failure instanceof ApiError ? failure.message : "Something went wrong. Try again.";
+      setEntries((all) => all.map((e) => (e.id === id ? { ...e, error } : e)));
     }
   }
 
@@ -71,10 +81,7 @@ export function Desk() {
         <button
           type="button"
           className="button-secondary ml-auto"
-          onClick={() => {
-            setSelected(null);
-            setError(null);
-          }}
+          onClick={() => setSelected(null)}
         >
           New enquiry
         </button>
@@ -85,15 +92,26 @@ export function Desk() {
         )}
         {!current && (
           <StartForm
-            key={`${draft.name}\u0000${draft.text}\u0000${error}`}
+            key={`new ${formKey}`}
             initial={draft}
-            error={error}
+            error={null}
             samples={samples}
             status={status}
-            onSend={send}
+            onChange={setDraft}
+            onSend={(name, text) => send(name, text)}
           />
         )}
-        {current && !current.result && <Reading entry={current} />}
+        {current?.error && (
+          <StartForm
+            key={`retry ${current.id}`}
+            initial={current}
+            error={current.error}
+            samples={[]}
+            status={status}
+            onSend={(name, text) => send(name, text, current.id)}
+          />
+        )}
+        {current && !current.result && !current.error && <Reading key={current.id} entry={current} />}
         {current?.result && (
           <ResultView
             key={current.id}

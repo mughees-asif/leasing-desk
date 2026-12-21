@@ -9,7 +9,7 @@ import re
 from pydantic import BaseModel
 
 from .claude import Claude, Usage
-from .enquiry import Reading, missing
+from .enquiry import BASICS, Reading, missing
 from .listings import SQM_PER_SQFT, Listing
 from .matching import NEAR_METRO_MINUTES, Match, Shortlist
 
@@ -27,7 +27,7 @@ Rules:
 - Use no figures at all, in digits or in words, and no links.
 - Say nothing about price or value, and do not compare homes by price.
 - Use only what is written about each home. Do not mention pets, furnishing, cheques, the metro or
-  availability unless it is listed under "known" for that home.
+  availability unless it is listed under "may mention" for that home. You may ask about them.
 - One sentence for each home, with its reference copied exactly, in the order given.
 - In the closing, ask for the details listed under <ask>, or suggest a viewing if there are none.
 - Be warm, plain and brief. No emojis. Write the way a person types on WhatsApp.
@@ -37,19 +37,37 @@ Rules:
 
 # Words that make a claim about something a listing may not confirm.
 TOPICS = {
-    "pets": r"\b(pets?|dogs?|cats?|animals?)\b|حيوان|كلب|قط[ةه]?",
+    "pets": r"\b(pets?|dogs?|cats?|animals?|pupp(y|ies)|kittens?)\b|حيوان|كلب|قط[ةه]?",
     "furnished": r"furnish|مفروش",
     "cheques": r"cheque|شيك",
     "metro": r"\b(metro|tram|station)\b|مترو|محط[ةه]",
     "move_in": r"\b(vacant|available|move[- ]in|ready)\b|متاح|شاغر|جاهز",
 }
-NEVER = r"\d|www|https?:|\b(price|priced|cheap|cheaper|bargain|value|discount)\b|سعر|رخيص"
+# Figures in digits or words, links, and any judgement of the price.
+NUMBER_WORDS = (
+    r"zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|"
+    r"fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|"
+    r"eighty|ninety|hundred|thousand|million|dozen|half|k"
+)
+ARABIC_NUMBER_WORDS = (
+    r"اثنان|اثنين|ثلاث\w*|أربع\w*|خمس\w*|ست[ةه]?|سبع\w*|ثمان\w*|تسع\w*|عشر\w*|"
+    r"ستين|مئ[ةه]|مائ[ةه]|ألف\w*|الف\w*|مليون"
+)
+PRICE_WORDS = (
+    r"price|priced|cheap|cheaper|bargain|value|discount|deals?|market|affordable|negotiable|"
+    r"steal|reasonabl\w*|competitive|savings?|worth"
+)
+NEVER = (
+    rf"\d|www|https?:|\b({NUMBER_WORDS}|{PRICE_WORDS})\b"
+    rf"|(?<!\w)({ARABIC_NUMBER_WORDS})(?!\w)|سعر|رخيص|صفق[ةه]|السوق|خصم"
+)
 
 WORDS = {
     "en": {
         "hello": "Hi [CLIENT], thanks for your message.",
         "thanks": "Thanks for your message.",
         "fit": "These homes fit what you asked for:",
+        "some": "These homes fit some of what you asked for:",
         "none": "I don't have a home that fits everything right now.",
         "wider": "Would you consider a different area or budget?",
         "viewing": "Would you like to arrange a viewing?",
@@ -73,6 +91,7 @@ WORDS = {
         "hello": "مرحبًا [CLIENT]، شكرًا لرسالتك.",
         "thanks": "شكرًا لرسالتك.",
         "fit": "هذه العقارات تناسب طلبك:",
+        "some": "هذه العقارات تناسب جزءًا من طلبك:",
         "none": "لا يوجد لدي حاليًا عقار يناسب كل ما طلبته.",
         "wider": "هل يمكنك النظر في منطقة أو ميزانية أخرى؟",
         "viewing": "هل ترغب في ترتيب موعد للزيارة؟",
@@ -137,20 +156,41 @@ def draft_reply(
     if not _allowed(wording, shortlist):
         return plain_reply(enquiry, reading, shortlist), usage
     sentences = {line.ref: line.sentence.strip() for line in wording.homes}
-    reply = _render(wording.opening, sentences, wording.closing, reading, shortlist)
-    return reply, usage
+    opening, closing = wording.opening, wording.closing
+    if shortlist.not_applied:
+        # Something the client asked for was not used, so code says so and asks about it.
+        opening, closing = _opening(enquiry, reading, shortlist), _closing(reading, shortlist)
+    return _render(opening, sentences, closing, reading, shortlist), usage
 
 
 def plain_reply(enquiry: str, reading: Reading, shortlist: Shortlist) -> str:
     """A reply written entirely by code."""
     words = _words(reading)
-    hello = words["hello" if "[CLIENT]" in enquiry else "thanks"]
-    asked = [words[kind] for kind in missing(reading)[:MAX_QUESTIONS]]
-    question = words["ask"].format(words["and"].join(asked)) if asked else None
     if not shortlist.matches:
-        return f"{hello} {words['none']}\n\n{words['wider']}"
-    opening = f"{hello} {words['fit']}"
-    return _render(opening, {}, question or words["viewing"], reading, shortlist)
+        return f"{_hello(enquiry, reading)} {words['none']}\n\n{words['wider']}"
+    opening = _opening(enquiry, reading, shortlist)
+    return _render(opening, {}, _closing(reading, shortlist), reading, shortlist)
+
+
+def questions(reading: Reading, shortlist: Shortlist) -> tuple[str, ...]:
+    """Basics to ask about: first those that could not be used, then those never mentioned."""
+    unused = [kind for kind in BASICS if kind in shortlist.not_applied]
+    return tuple(dict.fromkeys([*unused, *missing(reading)]))[:MAX_QUESTIONS]
+
+
+def _hello(enquiry: str, reading: Reading) -> str:
+    return _words(reading)["hello" if "[CLIENT]" in enquiry else "thanks"]
+
+
+def _opening(enquiry: str, reading: Reading, shortlist: Shortlist) -> str:
+    words = _words(reading)
+    return f"{_hello(enquiry, reading)} {words['some' if shortlist.not_applied else 'fit']}"
+
+
+def _closing(reading: Reading, shortlist: Shortlist) -> str:
+    words = _words(reading)
+    asked = [words[kind] for kind in questions(reading, shortlist)]
+    return words["ask"].format(words["and"].join(asked)) if asked else words["viewing"]
 
 
 def _render(
@@ -216,28 +256,45 @@ def _difference(kind: str, listing: Listing, reading: Reading) -> str:
 
 
 def _allowed(wording: Wording, shortlist: Shortlist) -> bool:
-    listings = {match.listing.ref: match.listing for match in shortlist.matches}
-    if [line.ref for line in wording.homes] != [m.listing.ref for m in shortlist.matches]:
+    matches = {match.listing.ref: match for match in shortlist.matches}
+    if [line.ref for line in wording.homes] != list(matches):
         return False
     sentences = [line.sentence for line in wording.homes]
     for part in (wording.opening, *sentences, wording.closing):
         if not part.strip() or len(part) > MAX_PART or re.search(NEVER, part, re.IGNORECASE):
             return False
     for line in wording.homes:
-        if _topics(line.sentence) - _known(listings[line.ref]):
+        if _claims(line.sentence) - _may_mention(matches[line.ref]):
             return False
-    # The opening and closing speak for every home. Asking about move-in dates is fine.
-    known_for_all = set.intersection(*(_known(listing) for listing in listings.values()))
-    around = _topics(f"{wording.opening} {wording.closing}") - {"move_in"}
-    return not around - known_for_all
+    # The opening and closing speak for every home.
+    for_all = set.intersection(*(_may_mention(match) for match in matches.values()))
+    return not _claims(f"{wording.opening} {wording.closing}") - for_all
 
 
-def _topics(text: str) -> set[str]:
-    return {name for name, words in TOPICS.items() if re.search(words, text, re.IGNORECASE)}
+def _claims(text: str) -> set[str]:
+    """Topics a text states something about. A question claims nothing."""
+    sentences = re.split(r"(?<=[.!?؟])\s+", text)
+    said = " ".join(s for s in sentences if not s.strip().endswith(("?", "؟")))
+    return {name for name, words in TOPICS.items() if re.search(words, said, re.IGNORECASE)}
+
+
+def _may_mention(match: Match) -> set[str]:
+    """Topics Claude may write about for this home.
+
+    One the client asked about only when the home meets it; any other only when the listing
+    confirms it as good news.
+    """
+    checked = {check.kind: check.result for check in match.checks}
+    known = _known(match.listing)
+    return {
+        topic
+        for topic in TOPICS
+        if (checked[topic] == "met" if topic in checked else topic in known)
+    }
 
 
 def _known(listing: Listing) -> set[str]:
-    """Topics that are good news and confirmed for this home, so that Claude may mention them."""
+    """Topics that are good news and confirmed for this home."""
     walk = listing.metro_walk_minutes
     facts = {
         "pets": listing.pets is True,
@@ -252,11 +309,11 @@ def _known(listing: Listing) -> set[str]:
 def _prompt(enquiry: str, reading: Reading, shortlist: Shortlist) -> str:
     homes = "\n".join(
         f"{m.listing.ref}: {m.listing.title}, in {m.listing.place.name}."
-        f" known: {', '.join(sorted(_known(m.listing))) or 'nothing more'}"
+        f" may mention: {', '.join(sorted(_may_mention(m))) or 'nothing more'}"
         for m in shortlist.matches
     )
     english = WORDS["en"]
-    ask = "; ".join(english[kind] for kind in missing(reading)[:MAX_QUESTIONS]) or "nothing"
+    ask = "; ".join(english[kind] for kind in questions(reading, shortlist)) or "nothing"
     language = "Arabic" if _labels(reading) == "ar" else "English"
     return (
         f"<enquiry>\n{_escape(enquiry)}\n</enquiry>\n<homes>\n{_escape(homes)}\n</homes>\n"

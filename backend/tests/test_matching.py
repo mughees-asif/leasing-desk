@@ -198,3 +198,18 @@ def test_no_returned_match_misses_a_firm_need():
             shown += 1
             assert not any(breaks(match.listing, one_need) for one_need in needs)
     assert shown > 1_000
+
+
+def test_a_place_that_could_not_be_used_is_reported_as_not_applied():
+    result = shortlist([need("place", text="Marinaa", quote="Marinaa")], [HOME])
+    assert result.not_applied == ("place",)
+
+
+def test_a_place_is_applied_when_one_of_them_was_understood():
+    needs = [need("place", text="JLT"), need("place", text="Marinaa", quote="Marinaa")]
+    assert shortlist(needs, [HOME]).not_applied == ()
+
+
+def test_unclear_words_are_not_applied():
+    reading = Reading("en", (), ("10k",), ("budget",))
+    assert build_shortlist(reading, [HOME]).not_applied == ("budget",)

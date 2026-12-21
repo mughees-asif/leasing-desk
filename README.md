@@ -33,7 +33,7 @@ npm run build
 npm run start
 ```
 
-Open http://localhost:3000 and pick a sample. Without an API key, only the six samples work, using answers saved in `backend/demo/enquiries.json`. To use Claude on your own text, set `ANTHROPIC_API_KEY` before starting the backend. Rent checks need the rent data below; without it the app still works and says the checks are off.
+Open http://127.0.0.1:3000 and pick a sample. Both servers listen only on this computer. Without an API key, only the six samples work, using answers saved in `backend/demo/enquiries.json`. To use Claude on your own text, set `ANTHROPIC_API_KEY` before starting the backend. Rent checks need the rent data below; without it the app still works and says the checks are off.
 
 ### Where enquiry text goes
 
@@ -46,8 +46,8 @@ Open http://localhost:3000 and pick a sample. Without an API key, only the six s
 ## Development
 
 ```bash
-cd backend && uv sync && uv run pre-commit install && uv run pytest
-cd web && npm ci && npm run lint && npm run typecheck && npm test && npm run e2e
+(cd backend && uv sync && uv run pre-commit install && uv run pytest)
+(cd web && npm ci && npm run lint && npm run typecheck && npm test && npm run e2e)
 ```
 
 The browser tests start both servers themselves. Where Playwright cannot download its browser, set `CHROME_PATH` to an installed Chrome.
@@ -55,7 +55,7 @@ The browser tests start both servers themselves. Where Playwright cannot downloa
 ## Rent data
 
 1. Download Rent Contracts from the [Dubai Data portal](https://data.dubai/en/l/468586) into `backend/data/`, which git ignores. Get every part: in December 2026 there were 11, about 5.4 GB in all. Each part is a mix of every year, so importing only some gives counts that are too low. Keep only one download in the folder.
-2. Clean it, keeping contracts that started in the last two years or so:
+2. From `backend/`, clean it, keeping contracts that started in the last two years or so:
 
    ```bash
    uv run leasing-desk rents import data/rent_contracts*.csv* --out data/rents.parquet --since 2024-12-01

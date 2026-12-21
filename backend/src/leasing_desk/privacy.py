@@ -12,7 +12,7 @@ PHONE = re.compile(
     rf"(?<![\d.,])(?:"
     rf"(?:\+|00)\d(?:{GAP}\d){{7,13}}"  # international
     rf"|971{GAP}\d(?:{GAP}\d){{7,8}}"
-    rf"|05[024568](?:{GAP}\d){{7}}"  # UAE mobile
+    rf"|0?5[024568](?:{GAP}\d){{7}}"  # UAE mobile, with or without the 0
     rf"|0[234679](?:{GAP}\d){{7}}"  # UAE landline
     rf")(?!\d)"
 )

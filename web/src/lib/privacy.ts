@@ -12,7 +12,7 @@ const PHONE = new RegExp(
   "(?<![\\d.,])(?:" +
     `(?:\\+|00)\\d(?:${GAP}\\d){7,13}` + // international
     `|971${GAP}\\d(?:${GAP}\\d){7,8}` +
-    `|05[024568](?:${GAP}\\d){7}` + // UAE mobile
+    `|0?5[024568](?:${GAP}\\d){7}` + // UAE mobile, with or without the 0
     `|0[234679](?:${GAP}\\d){7}` + // UAE landline
     ")(?!\\d)",
   "g",
@@ -40,8 +40,16 @@ export function mask(text: string, clientName: string): Masked {
   masked = replaceOver(masked, PHONE, westernDigits, (phone) => tokenFor("PHONE", phone));
   const name = clientName.trim();
   if (name) {
-    const whole = new RegExp(`(?<![\\p{L}\\p{N}_])${escape(name)}(?![\\p{L}\\p{N}_])`, "giu");
-    masked = masked.replace(whole, (spelling) => tokenFor("CLIENT", spelling));
+    // Any spacing between the parts of the name, and an Arabic prefix joined to the front
+    // (and, by, for, so, like), which stays outside the token.
+    const parts = name.split(/\s+/).map(escape).join("\\s+");
+    const whole = new RegExp(
+      `(?<![\\p{L}\\p{N}_])([\u0648\u0628\u0644\u0641\u0643]?)(${parts})(?![\\p{L}\\p{N}_])`,
+      "giu",
+    );
+    masked = masked.replace(whole, (_, prefix: string, spelling: string) =>
+      prefix + tokenFor("CLIENT", spelling),
+    );
   }
   return { text: masked, found };
 }

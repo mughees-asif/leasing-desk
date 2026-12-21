@@ -125,3 +125,9 @@ def test_answers_may_vary_in_capitals():
         {"language": "EN", "needs": [need("Bedrooms", "2 bed", 2, strength="Firm", period="None")]}
     )
     assert (raw.language, raw.needs[0].kind, raw.needs[0].strength) == ("en", "bedrooms", "firm")
+
+
+def test_unclear_needs_keep_their_kind_and_are_not_called_missing():
+    reading = read("max 10k", need("budget", "max 10k", 10_000))
+    assert reading.unclear_kinds == ("budget",)
+    assert "budget" not in missing(reading)

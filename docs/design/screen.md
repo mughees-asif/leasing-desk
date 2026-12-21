@@ -30,7 +30,7 @@ The typeface is Readex Pro, which covers Latin and Arabic in one family.
 
 ## Accessibility
 
-- Every control is a real button, link or labelled field, with a visible amber focus ring.
+- Every control is a real button, link or labelled field, with a visible dark blue focus ring (#1B3A8C, at least 3:1 against every background it sits on).
 - Text meets 4.5:1 contrast. Rent bars have a text label for screen readers.
 - Arabic messages and replies read right to left.
 - The phone layout stacks, with no sideways scrolling at 375 pixels.

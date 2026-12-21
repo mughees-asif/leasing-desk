@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import type { Entry } from "./Desk";
 
 const Tick = () => (
@@ -7,9 +10,11 @@ const Tick = () => (
 );
 
 export function Reading({ entry }: { entry: Entry }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
   return (
     <div className="box-border flex min-w-0 flex-[999_1_560px] flex-col gap-6 px-4 py-7 md:px-9">
-      <h1 className="m-0 text-lg font-semibold">What {entry.name.trim() || "the client"} asked for</h1>
+      <h1 ref={heading} tabIndex={-1} className="m-0 text-lg font-semibold">What {entry.name.trim() || "the client"} asked for</h1>
       <p dir="auto" className="m-0 max-w-[33em] text-[22px] leading-normal md:text-[30px]">
         {entry.text}
       </p>

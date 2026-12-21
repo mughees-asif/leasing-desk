@@ -62,6 +62,7 @@ export type Result = {
     considered: number;
     removed_by: Record<string, number>;
     not_understood: string[];
+    not_applied: string[];
   };
   reply: string;
   usage: Usage[];
@@ -94,7 +95,11 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     if (body && typeof body.message === "string") {
       throw new ApiError(String(body.error ?? "error"), body.message);
     }
-    throw new ApiError("offline", OFFLINE);
+    throw new ApiError(
+      "server",
+      `The Leasing Desk server answered with error ${response.status}. ` +
+        "Check that it is running and look at its log, then try again.",
+    );
   }
   return body as T;
 }

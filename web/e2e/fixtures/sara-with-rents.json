@@ -134,7 +134,11 @@
       "p75_aed": 120000,
       "earliest_start": "2026-09-25",
       "latest_start": "2026-12-20",
-      "record_ids": [],
+      "record_ids": [
+       "CRT-TEST-1",
+       "CRT-TEST-2",
+       "CRT-TEST-3"
+      ],
       "source": "Source: Dubai Land Department, Rent Contracts, Open Data Licence, https://data.dubai/en/l/468586"
      }
     }
@@ -207,7 +211,11 @@
       "p75_aed": 155000,
       "earliest_start": "2026-09-23",
       "latest_start": "2026-12-21",
-      "record_ids": [],
+      "record_ids": [
+       "CRT-TEST-4",
+       "CRT-TEST-5",
+       "CRT-TEST-6"
+      ],
       "source": "Source: Dubai Land Department, Rent Contracts, Open Data Licence, https://data.dubai/en/l/468586"
      }
     }
@@ -280,7 +288,11 @@
       "p75_aed": 120000,
       "earliest_start": "2026-09-25",
       "latest_start": "2026-12-20",
-      "record_ids": [],
+      "record_ids": [
+       "CRT-TEST-7",
+       "CRT-TEST-8",
+       "CRT-TEST-9"
+      ],
       "source": "Source: Dubai Land Department, Rent Contracts, Open Data Licence, https://data.dubai/en/l/468586"
      }
     }
@@ -296,7 +308,8 @@
    "budget": 11,
    "place": 18
   },
-  "not_understood": []
+  "not_understood": [],
+  "not_applied": []
  },
  "reply": "Hi [CLIENT], thanks for getting in touch. I have three homes that look like a good fit:\n\n1. Renovated two bedroom, lake view, Copper Reed, Jumeirah Lake Towers (JLT)\nAED 118,000 a year, up to 4 cheques, 1,190 sq ft\nIt has been renovated, looks over the lake and welcomes pets.\n\n2. Two bedroom, five minutes from the metro, Lantern Tower, Dubai Marina\nAED 129,000 a year, up to 4 cheques, 1,240 sq ft\nIt is a short walk from the metro, and pets are welcome.\n\n3. Two bedroom beside the metro, Willow Point, Jumeirah Lake Towers (JLT)\nAED 125,000 a year, up to 4 cheques, 1,150 sq ft\nYou would be right beside the metro here.\nStill to confirm: pets.\n\nWhen would you like to move in? I can arrange viewings around your dates.",
  "usage": [
