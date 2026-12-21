@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Colours of a rent cheque: pale green paper and ballpoint blue. */
+@theme {
+  --font-sans: "Readex Pro Variable", system-ui, sans-serif;
+  --color-ink: #1b3a8c;
+  --color-ink-dark: #10245c;
+  --color-text: #1f2430;
+  --color-muted: #4f5a68;
+  --color-line: #c3d1c8;
+  --color-tint: #dfeae3;
+  --color-soft: #f1f6f3;
+  --color-range: #a9c4b4;
+  --color-field: #7f8f86;
+  --color-amber: #7a4b00;
+  --color-amber-bg: #fce7b8;
+  --color-warn: #9b2335;
+  --color-alert: #f8dde0;
+  --color-focus: #1b3a8c;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-text;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  a,
+  summary {
+    color: var(--color-ink);
+  }
+  a:hover,
+  summary:hover {
+    color: var(--color-ink-dark);
+  }
+}
+
+@utility button {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border-2 border-ink px-5 text-[15px] font-semibold;
+}
+@utility button-primary {
+  @apply button bg-ink text-white hover:border-ink-dark hover:bg-ink-dark;
+}
+@utility button-secondary {
+  @apply button bg-white text-ink hover:bg-soft;
+}
+@utility link {
+  @apply cursor-pointer py-1.5 text-sm underline underline-offset-2;
+}
+@utility chip {
+  @apply self-start rounded-[3px] bg-amber-bg px-2.5 py-1 text-sm font-semibold text-amber;
+}

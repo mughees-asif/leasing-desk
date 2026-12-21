@@ -1,0 +1,26 @@
+# How Palm & Pearl Homes, a made-up brokerage, names things in its listing export.
+# A new brokerage needs a file like this one, not new code.
+
+[columns]
+ref = "Reference"
+title = "Headline"
+place = "Community"
+project = "Building"
+bedrooms = "Beds"
+home_type = "Type"
+size = "Size (sq ft)"
+rent = "Annual Rent"
+max_cheques = "Max Cheques"
+pets = "Pets"
+furnished = "Furnished"
+metro_walk_minutes = "Walk to Metro (min)"
+available_from = "Available From"
+
+[values]
+size_unit = "sqft"
+date = "%d/%m/%Y"
+studio = ["studio"]
+flat = ["apartment", "flat", "penthouse"]
+villa = ["villa", "townhouse"]
+yes = ["yes", "allowed", "furnished"]
+no = ["no", "not allowed", "unfurnished"]

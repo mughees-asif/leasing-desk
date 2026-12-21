@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from leasing_desk.claude import ClaudeError
 from leasing_desk.cli import main
 
 
@@ -77,3 +78,35 @@ def test_import_warns_when_parts_look_missing(tmp_path, capsys, make_csv, parts,
     captured = capsys.readouterr()
     assert f"from {len(parts)} file" in captured.out
     assert (warning in captured.err) if warning else captured.err == ""
+
+
+def app_mode(env):
+    from fastapi.testclient import TestClient
+
+    from leasing_desk.cli import demo_app
+
+    http = TestClient(demo_app(None, env))
+    sample = http.get("/api/samples").json()[0]
+    return http.post("/api/enquiries", json={"text": sample["text"]})
+
+
+@pytest.mark.parametrize("env", [{}, {"ANTHROPIC_API_KEY": " "}])
+def test_server_runs_on_samples_without_a_key(env):
+    response = app_mode(env)
+    assert (response.status_code, response.json()["mode"]) == (200, "sample")
+
+
+def test_server_calls_claude_when_there_is_a_key(monkeypatch):
+    used = {}
+
+    class FakeLive:
+        def __init__(self, client, *, read_model, write_model):
+            used.update(read=read_model, write=write_model, timeout=client.timeout)
+            used["retries"] = client.max_retries
+
+        def ask(self, **_):
+            raise ClaudeError("unavailable")
+
+    monkeypatch.setattr("leasing_desk.cli.LiveClaude", FakeLive)
+    assert app_mode({"ANTHROPIC_API_KEY": "k", "WRITE_MODEL": "other"}).status_code == 503
+    assert used == {"read": "claude-haiku-5-5", "write": "other", "timeout": 30, "retries": 1}
