@@ -73,6 +73,16 @@ def test_instructions_in_the_enquiry_do_not_change_the_shortlist():
     assert "50" not in body["reply"]
 
 
+@pytest.mark.parametrize("mode", ["sample", "live"])
+def test_status_says_the_mode_and_whether_rents_are_loaded(mode):
+    assert client(mode=mode).get("/api/status").json() == {"mode": mode, "rent_data": False}
+
+
+def test_full_result_counts_homes_that_fit():
+    body = send(SAMPLES[2]["text"]).json()
+    assert (body["shortlist"]["fitting"], body["shortlist"]["considered"]) == (2, 40)
+
+
 def test_samples_do_not_include_the_saved_answers():
     samples = client().get("/api/samples").json()
     assert len(samples) == 6

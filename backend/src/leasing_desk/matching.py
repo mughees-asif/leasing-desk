@@ -37,7 +37,8 @@ class Match:
 
 @dataclass(frozen=True)
 class Shortlist:
-    matches: tuple[Match, ...]
+    matches: tuple[Match, ...]  # the best few
+    fitting: int  # all the homes that fit
     considered: int
     removed_by: dict[str, int]  # need kind -> homes it ruled out; one home can count for several
     not_understood: tuple[str, ...]  # the client's words that could not be used
@@ -74,6 +75,7 @@ def build_shortlist(reading: Reading, listings: list[Listing]) -> Shortlist:
     matches.sort(key=_order)
     return Shortlist(
         matches=tuple(matches[:MAX_MATCHES]),
+        fitting=len(matches),
         considered=len(listings),
         removed_by=dict(removed_by),
         not_understood=tuple(dict.fromkeys(not_understood)),

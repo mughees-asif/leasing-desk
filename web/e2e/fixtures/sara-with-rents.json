@@ -1,0 +1,320 @@
+{
+ "mode": "sample",
+ "reading": {
+  "language": "en",
+  "needs": [
+   {
+    "kind": "bedrooms",
+    "strength": "firm",
+    "quote": "2 bed",
+    "number": 2.0,
+    "period": "none",
+    "text": null
+   },
+   {
+    "kind": "metro",
+    "strength": "firm",
+    "quote": "near metro",
+    "number": null,
+    "period": "none",
+    "text": null
+   },
+   {
+    "kind": "place",
+    "strength": "firm",
+    "quote": "JLT",
+    "number": null,
+    "period": "none",
+    "text": "JLT"
+   },
+   {
+    "kind": "place",
+    "strength": "firm",
+    "quote": "Marina",
+    "number": null,
+    "period": "none",
+    "text": "Dubai Marina"
+   },
+   {
+    "kind": "budget",
+    "strength": "firm",
+    "quote": "130k",
+    "number": 130000.0,
+    "period": "year",
+    "text": null
+   },
+   {
+    "kind": "cheques",
+    "strength": "firm",
+    "quote": "4 chqs",
+    "number": 4.0,
+    "period": "none",
+    "text": null
+   },
+   {
+    "kind": "pets",
+    "strength": "firm",
+    "quote": "have a dog",
+    "number": null,
+    "period": "none",
+    "text": "yes"
+   }
+  ]
+ },
+ "missing": [
+  "move_in"
+ ],
+ "shortlist": {
+  "matches": [
+   {
+    "listing": {
+     "ref": "PP-119",
+     "title": "Renovated two bedroom, lake view",
+     "place": "Jumeirah Lake Towers (JLT)",
+     "project": "Copper Reed",
+     "bedrooms": 2,
+     "home_type": "flat",
+     "rent_aed": 118000,
+     "size_sqm": 110.6,
+     "max_cheques": 4,
+     "pets": true,
+     "furnished": false,
+     "metro_walk_minutes": 7,
+     "available_from": null,
+     "size_sqft": 1190
+    },
+    "checks": [
+     {
+      "kind": "bedrooms",
+      "result": "met",
+      "strength": "firm",
+      "detail": "2 bedrooms; asked for 2 bedrooms"
+     },
+     {
+      "kind": "metro",
+      "result": "met",
+      "strength": "firm",
+      "detail": "7 minutes' walk to the metro"
+     },
+     {
+      "kind": "place",
+      "result": "met",
+      "strength": "firm",
+      "detail": "Jumeirah Lake Towers (JLT); asked for Jumeirah Lake Towers (JLT) or Dubai Marina"
+     },
+     {
+      "kind": "budget",
+      "result": "met",
+      "strength": "firm",
+      "detail": "AED 118,000 a year; budget is 130,000"
+     },
+     {
+      "kind": "cheques",
+      "result": "met",
+      "strength": "firm",
+      "detail": "Up to 4 cheques; asked for 4"
+     },
+     {
+      "kind": "pets",
+      "result": "met",
+      "strength": "firm",
+      "detail": "Pets allowed"
+     }
+    ],
+    "rent_check": {
+     "position": "within",
+     "unavailable": null,
+     "comparison": {
+      "status": "ok",
+      "count": 150,
+      "level": "place",
+      "window_days": 90,
+      "median_aed": 105000,
+      "p25_aed": 95000,
+      "p75_aed": 120000,
+      "earliest_start": "2026-09-25",
+      "latest_start": "2026-12-20",
+      "record_ids": [],
+      "source": "Source: Dubai Land Department, Rent Contracts, Open Data Licence, https://data.dubai/en/l/468586"
+     }
+    }
+   },
+   {
+    "listing": {
+     "ref": "PP-107",
+     "title": "Two bedroom, five minutes from the metro",
+     "place": "Dubai Marina",
+     "project": "Lantern Tower",
+     "bedrooms": 2,
+     "home_type": "flat",
+     "rent_aed": 129000,
+     "size_sqm": 115.2,
+     "max_cheques": 4,
+     "pets": true,
+     "furnished": false,
+     "metro_walk_minutes": 5,
+     "available_from": "2027-02-01",
+     "size_sqft": 1240
+    },
+    "checks": [
+     {
+      "kind": "bedrooms",
+      "result": "met",
+      "strength": "firm",
+      "detail": "2 bedrooms; asked for 2 bedrooms"
+     },
+     {
+      "kind": "metro",
+      "result": "met",
+      "strength": "firm",
+      "detail": "5 minutes' walk to the metro"
+     },
+     {
+      "kind": "place",
+      "result": "met",
+      "strength": "firm",
+      "detail": "Dubai Marina; asked for Jumeirah Lake Towers (JLT) or Dubai Marina"
+     },
+     {
+      "kind": "budget",
+      "result": "met",
+      "strength": "firm",
+      "detail": "AED 129,000 a year; budget is 130,000"
+     },
+     {
+      "kind": "cheques",
+      "result": "met",
+      "strength": "firm",
+      "detail": "Up to 4 cheques; asked for 4"
+     },
+     {
+      "kind": "pets",
+      "result": "met",
+      "strength": "firm",
+      "detail": "Pets allowed"
+     }
+    ],
+    "rent_check": {
+     "position": "within",
+     "unavailable": null,
+     "comparison": {
+      "status": "ok",
+      "count": 529,
+      "level": "place",
+      "window_days": 90,
+      "median_aed": 130000,
+      "p25_aed": 108000,
+      "p75_aed": 155000,
+      "earliest_start": "2026-09-23",
+      "latest_start": "2026-12-21",
+      "record_ids": [],
+      "source": "Source: Dubai Land Department, Rent Contracts, Open Data Licence, https://data.dubai/en/l/468586"
+     }
+    }
+   },
+   {
+    "listing": {
+     "ref": "PP-117",
+     "title": "Two bedroom beside the metro",
+     "place": "Jumeirah Lake Towers (JLT)",
+     "project": "Willow Point",
+     "bedrooms": 2,
+     "home_type": "flat",
+     "rent_aed": 125000,
+     "size_sqm": 106.8,
+     "max_cheques": 4,
+     "pets": null,
+     "furnished": false,
+     "metro_walk_minutes": 4,
+     "available_from": null,
+     "size_sqft": 1150
+    },
+    "checks": [
+     {
+      "kind": "bedrooms",
+      "result": "met",
+      "strength": "firm",
+      "detail": "2 bedrooms; asked for 2 bedrooms"
+     },
+     {
+      "kind": "metro",
+      "result": "met",
+      "strength": "firm",
+      "detail": "4 minutes' walk to the metro"
+     },
+     {
+      "kind": "place",
+      "result": "met",
+      "strength": "firm",
+      "detail": "Jumeirah Lake Towers (JLT); asked for Jumeirah Lake Towers (JLT) or Dubai Marina"
+     },
+     {
+      "kind": "budget",
+      "result": "met",
+      "strength": "firm",
+      "detail": "AED 125,000 a year; budget is 130,000"
+     },
+     {
+      "kind": "cheques",
+      "result": "met",
+      "strength": "firm",
+      "detail": "Up to 4 cheques; asked for 4"
+     },
+     {
+      "kind": "pets",
+      "result": "confirm",
+      "strength": "firm",
+      "detail": "Pet rules not listed"
+     }
+    ],
+    "rent_check": {
+     "position": "above",
+     "unavailable": null,
+     "comparison": {
+      "status": "ok",
+      "count": 147,
+      "level": "place",
+      "window_days": 90,
+      "median_aed": 105000,
+      "p25_aed": 90000,
+      "p75_aed": 120000,
+      "earliest_start": "2026-09-25",
+      "latest_start": "2026-12-20",
+      "record_ids": [],
+      "source": "Source: Dubai Land Department, Rent Contracts, Open Data Licence, https://data.dubai/en/l/468586"
+     }
+    }
+   }
+  ],
+  "fitting": 3,
+  "considered": 40,
+  "removed_by": {
+   "pets": 8,
+   "bedrooms": 22,
+   "cheques": 12,
+   "metro": 11,
+   "budget": 11,
+   "place": 18
+  },
+  "not_understood": []
+ },
+ "reply": "Hi [CLIENT], thanks for getting in touch. I have three homes that look like a good fit:\n\n1. Renovated two bedroom, lake view, Copper Reed, Jumeirah Lake Towers (JLT)\nAED 118,000 a year, up to 4 cheques, 1,190 sq ft\nIt has been renovated, looks over the lake and welcomes pets.\n\n2. Two bedroom, five minutes from the metro, Lantern Tower, Dubai Marina\nAED 129,000 a year, up to 4 cheques, 1,240 sq ft\nIt is a short walk from the metro, and pets are welcome.\n\n3. Two bedroom beside the metro, Willow Point, Jumeirah Lake Towers (JLT)\nAED 125,000 a year, up to 4 cheques, 1,150 sq ft\nYou would be right beside the metro here.\nStill to confirm: pets.\n\nWhen would you like to move in? I can arrange viewings around your dates.",
+ "usage": [
+  {
+   "purpose": "read",
+   "model": "saved answer",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0.0,
+   "cost_usd": 0.0
+  },
+  {
+   "purpose": "write",
+   "model": "saved answer",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0.0,
+   "cost_usd": 0.0
+  }
+ ]
+}

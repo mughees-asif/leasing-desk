@@ -150,7 +150,7 @@ def test_order_is_misses_then_confirms_then_rent_then_reference():
 def test_at_most_five():
     homes = [replace(HOME, ref=str(i)) for i in range(9)]
     result = shortlist([], homes)
-    assert (len(result.matches), result.considered) == (5, 9)
+    assert (len(result.matches), result.fitting, result.considered) == (5, 9, 9)
 
 
 def test_details_explain_the_result():

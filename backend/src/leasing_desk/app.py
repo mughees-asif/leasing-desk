@@ -59,6 +59,10 @@ def create_app(
     def bad_request(_: Request, __: RequestValidationError) -> JSONResponse:
         return _error(422, "bad_request", "Send the enquiry as text.")
 
+    @app.get("/api/status")
+    def status() -> dict:
+        return {"mode": mode, "rent_data": rent_store is not None and rent_store.exists()}
+
     @app.get("/api/samples")
     def list_samples() -> list[dict]:
         return [{key: sample[key] for key in ("id", "label", "name", "text")} for sample in samples]
@@ -87,6 +91,7 @@ def create_app(
             "missing": missing(reading),
             "shortlist": {
                 "matches": [_match(match, rent_store, day) for match in shortlist.matches],
+                "fitting": shortlist.fitting,
                 "considered": shortlist.considered,
                 "removed_by": shortlist.removed_by,
                 "not_understood": shortlist.not_understood,
