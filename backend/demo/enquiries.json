@@ -17,7 +17,7 @@
       ]
     },
     "write": {
-      "opening": "Hi [CLIENT], thanks for getting in touch. these homes look like a good fit:",
+      "opening": "Hi [CLIENT], thanks for getting in touch. These homes look like a good fit:",
       "homes": [
         {"ref": "PP-119", "sentence": "It has been renovated, looks over the lake and welcomes pets."},
         {"ref": "PP-107", "sentence": "It is a short walk from the metro, and pets are welcome."},
@@ -66,7 +66,7 @@
       ]
     },
     "write": {
-      "opening": "Hi [CLIENT], thanks for your message. these homes in JVC are within your budget:",
+      "opening": "Hi [CLIENT], thanks for your message. These homes in JVC are within your budget:",
       "homes": [
         {"ref": "PP-126", "sentence": "It has a large terrace, so there is plenty of outdoor space."},
         {"ref": "PP-125", "sentence": "It comes with its own storage space."}
