@@ -32,7 +32,7 @@ Claude handles language, and ordinary code handles facts:
 - **Code picks the homes.** A home that breaks a firm need cannot reach the shortlist, whatever the message or Claude says.
 - **Code writes every figure in the reply.** Claude's sentences are rejected if they contain a number, judge the price, or claim something the listing does not confirm. A plain template takes their place.
 
-The backend is Python with FastAPI, DuckDB and the Anthropic SDK. The frontend is Next.js and TypeScript.
+The backend is Python with FastAPI, DuckDB and the Anthropic SDK. The frontend is Next.js and TypeScript. The [design document](docs/design.md) explains the choices behind it and what is planned next.
 
 ## Run it
 
